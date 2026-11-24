@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 import at.hakspittal.minishop.entity.Product;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product,Long>{
+public interface ProductRepository extends JpaRepository<Product, Integer>{
 
     //stellt bereits geerbte Datenbankfunktionen zur Verfügung
     //hier können noch Erweiterungen vorgenommen werden

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Neue öffentliche Startseite des MiniShops. -->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniShop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <h1>MiniShop</h1>
+    <p>Willkommen im MiniShop.</p>
+    <p>
+        <a th:href="@{/login}">Anmelden</a> |
+        <a th:href="@{/register}">Registrieren</a>
+        <form th:action="@{/logout}" method="post">
+        <button type="submit">Abmelden</button>
+    </form>
+    </p>
+</body>
+</html>

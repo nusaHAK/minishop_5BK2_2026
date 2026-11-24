@@ -1,51 +1,60 @@
 package at.hakspittal.minishop.entity;
 
+import java.math.BigDecimal;
+
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+// Verwendet die vorhandene Tabelle mit DECIMAL(10,2)-Preisen.
 @Entity
+@Table(name = "products")
 public class Product {
 
-    //Attribute
     @Id
-    @GeneratedValue (strategy = GenerationType.IDENTITY)
-    private Long pid;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
     @NotBlank(message = "{NotBlank.product.name}")
-    @Size(min = 2, max = 255, message = "{Size.product.name}")
+    @Size(min = 2, max = 150, message = "{Size.product.name}")
+    @Column(nullable = false, length = 150)
     private String name;
-    
-    @NotBlank(message = "{NotBlank.product.brand}")
-    @Size(min = 2, max = 255, message = "{Size.product.brand}")
+
+    @Size(max = 100, message = "{Size.product.brand}")
+    @Column(length = 100)
     private String brand;
 
     @DecimalMin(value = "0.01", message = "{DecimalMin.product.price}")
-    private float price;
-    
-    //Standardkonstruktor
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+
+    @Size(max = 100, message = "{Size.product.madeIn}")
+    @Column(name = "madeIn", length = 100)
+    private String madeIn;
+
     public Product() {
-        super();
     }
 
-    //individuellen Konstruktor
-    public Product(Long pid, String name, String brand, float price) {
-        this.pid = pid;
+    public Product(Integer id, String name, String brand, BigDecimal price, String madeIn) {
+        this.id = id;
         this.name = name;
         this.brand = brand;
         this.price = price;
+        this.madeIn = madeIn;
     }
 
-    public Long getPid() {
-        return pid;
+    public Integer getId() {
+        return id;
     }
 
-    public void setPid(Long pid) {
-        this.pid = pid;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -64,18 +73,19 @@ public class Product {
         this.brand = brand;
     }
 
-    public float getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(float price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
+    public String getMadeIn() {
+        return madeIn;
+    }
 
-    
-    
-
-
-
+    public void setMadeIn(String madeIn) {
+        this.madeIn = madeIn;
+    }
 }

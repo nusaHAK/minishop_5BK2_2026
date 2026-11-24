@@ -1,0 +1,10 @@
+/* Gemeinsames MiniShop-Stylesheet */
+body {
+    max-width: 900px;
+    margin: 40px auto;
+    font-family: Arial, sans-serif;
+}
+
+input, button {
+    padding: 8px;
+}

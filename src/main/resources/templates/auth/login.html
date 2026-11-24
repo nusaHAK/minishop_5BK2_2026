@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Neue Login-Seite mit Statusmeldungen und Formular für Benutzername oder E-Mail. -->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MiniShop</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <h1>Bei MiniShop anmelden</h1>
+
+    <!-- Zeigt Erfolg oder Fehler der vorherigen Aktion an. -->
+    <div th:if="${param.error}" style="color:red">Benutzername oder Passwort ist falsch.</div>
+    <div th:if="${param.registered}" style="color:green">Registrierung erfolgreich. Bitte anmelden.</div>
+    <div th:if="${param.logout}" style="color:green">Sie wurden erfolgreich abgemeldet.</div>
+
+    <!-- Sendet Zugangsdaten an den Login-Handler von Spring Security. -->
+    <form th:action="@{/login}" method="post">
+        <label>Benutzername oder E-Mail
+            <input type="text" name="username" autocomplete="username" required>
+        </label>
+        <br><br>
+        <label>Passwort
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <br><br>
+        <button type="submit">Anmelden</button>
+    </form>
+
+    <p>Noch kein Konto? <a th:href="@{/register}">Jetzt registrieren</a></p>
+</body>
+</html>

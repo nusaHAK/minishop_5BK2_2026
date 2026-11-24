@@ -18,19 +18,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @RequestMapping("/admin/products")
 @Controller
-public class ProductController {
+// Verwaltet die Produktübersicht sowie das Anlegen, Bearbeiten und Löschen von Produkten.
+public class AdminProductController {
 
-    private final ProductService product_service;
+    private final ProductService productService;
 
-    ProductController(ProductService product_service) {
-        this.product_service = product_service;
+    AdminProductController(ProductService productService) {
+        this.productService = productService;
     }
 
-    //Routen festlegen
+    // Lädt alle Produkte für die Admin-Übersicht.
     @GetMapping
     public String viewHomePage(Model model) {
 
-        List<Product> listProducts = product_service.listAll();
+        List<Product> listProducts = productService.listAll();
         model.addAttribute("listProductsView", listProducts);
 
         return "admin/admin_products";  //Seitennamen werden immer als 
@@ -38,7 +39,7 @@ public class ProductController {
 
     }
 
-    //Route zum Erstellen eines neuen Produkts
+    // Erstellt ein leeres Produktobjekt für das Anlegeformular.
     @GetMapping("/new")
     public String showNewProduct(Model model) {
 
@@ -50,7 +51,7 @@ public class ProductController {
         return "admin/admin_product_form";
     }
 
-    //Route zum Speichern eines Produkts
+    // Prüft Eingaben und speichert ein neues oder bearbeitetes Produkt.
     @PostMapping("/save")
     public String saveProduct(@Valid @ModelAttribute("productView") Product product,
           BindingResult result, Model model) {
@@ -61,25 +62,26 @@ public class ProductController {
             return "admin/admin_product_form";
         }
         //Speichern des neuen Produkts in der DB
-        product_service.save(product);
+        productService.save(product);
         
         //Nach dem Speichern verlinken auf gewünschte Seite.
         return "redirect:/admin/products";
     }
     
     
-    //Route zum editieren eines bestimmten Produkts
+    // Lädt ein vorhandenes Produkt in das Bearbeitungsformular.
     @GetMapping("/edit/{id}")
-    public String editProductForm(@PathVariable Long id, Model model) {
-        Product product = product_service.get(id);
+    public String editProductForm(@PathVariable Integer id, Model model) {
+        Product product = productService.get(id);
         model.addAttribute("productView", product);
 
         return "admin/admin_product_form";
     }
     
+    // Löscht ein Produkt anhand seiner ID.
     @GetMapping("/delete/{id}")
-    public String deleteProductForm(@PathVariable Long id) {
-        product_service.delete(id);
+    public String deleteProductForm(@PathVariable Integer id) {
+        productService.delete(id);
 
         return "redirect:/admin/products";
     }

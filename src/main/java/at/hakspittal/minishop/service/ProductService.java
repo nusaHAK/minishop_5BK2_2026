@@ -33,14 +33,14 @@ public class ProductService {
         product_repo.save(product);
     }
 
-    //ein Produkt aus der DB laden
-    public Product get(Long pid){
-        return product_repo.findById(pid).get();
+    //Ein Produkt anhand seiner ID aus der DB laden.
+    public Product get(Integer id){
+        return product_repo.findById(id).orElseThrow();
     }
 
-    //löschen eines Produkts aus der DB
-    public void delete(Long pid){
-        product_repo.deleteById(pid);
+    //Ein Produkt anhand seiner ID aus der DB löschen.
+    public void delete(Integer id){
+        product_repo.deleteById(id);
     }
 
 }
