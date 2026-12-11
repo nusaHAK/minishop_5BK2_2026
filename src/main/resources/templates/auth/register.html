@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Diese Seite legt einen eindeutigen Kunden anhand seiner E-Mail-Adresse an. -->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kundenkonto erstellen</title>
+</head>
+<body>
+    <h1>Kundenkonto erstellen</h1>
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+        <label for="firstname">Vorname</label>
+        <input id="firstname" type="text" th:field="*{firstname}" required maxlength="100">
+        <div th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"></div>
+        <label for="lastname">Nachname</label>
+        <input id="lastname" type="text" th:field="*{lastname}" required maxlength="100">
+        <div th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}"></div>
+        <label for="email">E-Mail</label>
+        <input id="email" type="email" th:field="*{email}" required maxlength="191">
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <label for="password">Passwort (mindestens 12 Zeichen)</label>
+        <input id="password" type="password" name="password" required minlength="12" maxlength="128">
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        <button type="submit">Konto erstellen</button>
+    </form>
+    <p>Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
+</body>
+</html>

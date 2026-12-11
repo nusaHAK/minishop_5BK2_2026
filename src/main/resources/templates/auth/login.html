@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Diese Seite enthält das Anmeldeformular für bestehende Kunden. -->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anmelden</title>
+</head>
+<body>
+    <h1>Anmelden</h1>
+    <p th:if="${param.error}" th:text="${param.error}"></p>
+    <form th:action="@{/login}" th:object="${loginForm}" method="post">
+        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+        <div th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+        </div>
+        <label for="email">E-Mail</label>
+        <input id="email" type="email" th:field="*{email}" required maxlength="191">
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <label for="password">Passwort</label>
+        <input id="password" type="password" name="password" required maxlength="128">
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        <button type="submit">Anmelden und weiter</button>
+    </form>
+    <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
+</body>
+</html>
