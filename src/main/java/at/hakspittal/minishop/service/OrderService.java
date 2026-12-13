@@ -101,7 +101,27 @@ public class OrderService {
             throw new IllegalArgumentException("Diese Bestellung gehört nicht zum angemeldeten Kunden.");
         }
 
-        List<OrderProduct> savedProducts = orderProductRepository.findAllByOrderOrderId(orderId);
+               // Bereitet die Bestelldaten für die Bestätigungsseite auf.
+        return createOrderView(order);
+    }
+        // Lädt eine beliebige Bestellung für die Admin-Detailansicht.
+    // Die Administratorrechte werden bereits im AdminInterceptor geprüft.
+    @Transactional(readOnly = true)
+    public OrderConfirmationView getAdminOrder(Integer orderId) {
+
+        // Sucht die Bestellung anhand ihrer Bestellnummer.
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Die Bestellung wurde nicht gefunden."));
+
+        // Bereitet die Bestelldaten für die Admin-Detailansicht auf.
+        return createOrderView(order);
+    }
+
+    // Bereitet die Bestelldaten für die Kunden- und Adminansicht auf.
+    private OrderConfirmationView createOrderView(Order order) {
+
+        // Lädt alle Produkte der ausgewählten Bestellung.
+        List<OrderProduct> savedProducts = orderProductRepository.findAllByOrderOrderId(order.getOrderId());
         List<OrderItemView> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         for (OrderProduct savedProduct : savedProducts) {
@@ -118,5 +138,15 @@ public class OrderService {
                 + ", " + address.getCountry();
         return new OrderConfirmationView(order.getOrderId(), order.getOrderDate(),
                 address.getRecipientName(), formattedAddress, items, total.toPlainString());
+    }
+
+     // Lädt alle Bestellungen für die Adminübersicht.
+    // Die Daten werden nur gelesen und nicht verändert.
+    @Transactional(readOnly = true)
+    public List<Order> getAllOrders() {
+
+        // Ruft alle gespeicherten Bestellungen aus der Datenbank ab
+        // und gibt diese als Liste zurück.
+        return orderRepository.findAll();
     }
 }

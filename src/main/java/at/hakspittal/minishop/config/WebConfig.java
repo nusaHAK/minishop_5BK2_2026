@@ -8,15 +8,20 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
 
     private final LoginInterceptor loginInterceptor;
+    private final AdminInterceptor adminInterceptor;
 
-    // Erstellt die Web-Konfiguration mit dem Anmelde-Interceptor.
-    public WebConfig(LoginInterceptor loginInterceptor) {
+    public WebConfig(LoginInterceptor loginInterceptor,
+                     AdminInterceptor adminInterceptor) {
         this.loginInterceptor = loginInterceptor;
+        this.adminInterceptor = adminInterceptor;
     }
 
-    // Aktiviert die Anmeldungskontrolle für alle Bestellrouten.
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        // Anmeldungskontrolle für Bestellrouten.
         registry.addInterceptor(loginInterceptor).addPathPatterns("/order/**");
+
+        // Administratorrechte für Admin-Routen.
+        registry.addInterceptor(adminInterceptor).addPathPatterns("/admin/**");
     }
 }

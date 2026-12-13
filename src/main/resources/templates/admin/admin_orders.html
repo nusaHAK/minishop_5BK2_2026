@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestellübersicht</title>
+</head>
+<body>
+
+    <h1>Bestellübersicht</h1>
+
+
+    <table border="1">
+        <tr>
+            <th>Bestellnummer</th>
+            <th>Bestelldatum</th>
+            <th>Kunde</th>
+            <th>Aktionen</th>
+        </tr>
+
+        <tr th:each="order : ${orders}">
+
+            <td th:text="${order.orderId}"></td>
+            <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></td>
+            <td th:text="${order.customer.firstname + ' ' + order.customer.lastname}"></td>
+            <td>
+                <a th:href="@{'/admin/orders/' + ${order.orderId}}">Details</a>
+            </td>
+
+        </tr>
+    </table>
+
+</body>
+</html>
