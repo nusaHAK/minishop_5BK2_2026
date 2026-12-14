@@ -43,7 +43,7 @@ public class SecurityConfig {
                 // Admin-Seiten sind nur für Benutzer mit der Rolle ADMIN verfügbar.
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 // Shop- und Bestellfunktionen sind nur für CUSTOMER freigegeben.
-                .requestMatchers("/shop/**", "/order/**").hasRole("CUSTOMER")
+                .requestMatchers("/shop/**", "/cart", "/cart/**", "/order/**").hasRole("CUSTOMER")
                 // Alle übrigen URLs erfordern eine Anmeldung.
                 .anyRequest().authenticated())
             .formLogin(form -> form

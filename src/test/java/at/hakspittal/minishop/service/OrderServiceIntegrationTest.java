@@ -24,7 +24,6 @@ import at.hakspittal.minishop.entity.User;
 import at.hakspittal.minishop.form.CheckoutForm;
 import at.hakspittal.minishop.repository.OrderProductRepository;
 import at.hakspittal.minishop.repository.OrderRepository;
-import at.hakspittal.minishop.repository.UserRepository;
 
 @SpringBootTest
 @ActiveProfiles("checkout")
@@ -35,7 +34,7 @@ class OrderServiceIntegrationTest {
     private OrderService orderService;
 
     @Autowired
-    private UserRepository userRepository;
+    private UserService userService;
 
     @Autowired
     private OrderRepository orderRepository;
@@ -49,13 +48,9 @@ class OrderServiceIntegrationTest {
     @Test
     // Prüft, dass Bestellung, Lieferadresse und Preis-Momentaufnahme korrekt gespeichert werden.
     void savesOrderAddressAndProductForTheAuthenticatedCustomer() {
-        User customer = new User();
-        customer.setFirstname("Test");
-        customer.setLastname("Customer");
-        customer.setEmail("checkout-" + UUID.randomUUID() + "@example.test");
-        customer.setRole("ROLE_USER");
-        customer.setPasswordHash("test-hash");
-        customer = userRepository.save(customer);
+        String username = "checkout-" + UUID.randomUUID();
+        User customer = userService.registerUser("Test", "Customer", null, username,
+                username + "@example.test", "checkout-password");
 
         KeyHolder productKey = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {

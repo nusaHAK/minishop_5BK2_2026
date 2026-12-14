@@ -1,5 +1,6 @@
 package at.hakspittal.minishop.controller;
 
+import java.security.Principal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 import at.hakspittal.minishop.entity.ShoppingCart;
 import at.hakspittal.minishop.entity.User;
 import at.hakspittal.minishop.form.CheckoutForm;
-import at.hakspittal.minishop.service.AuthService;
+import at.hakspittal.minishop.repository.UserRepository;
 import at.hakspittal.minishop.service.CartService;
-import at.hakspittal.minishop.service.CsrfTokenService;
 import at.hakspittal.minishop.service.OrderService;
 import at.hakspittal.minishop.view.CartItemView;
 import at.hakspittal.minishop.view.OrderConfirmationView;
@@ -29,24 +29,20 @@ import jakarta.validation.Valid;
 @RequestMapping("/order")
 public class OrderController {
 
-    private final AuthService authService;
+    private final UserRepository userRepository;
     private final CartService cartService;
-    private final CsrfTokenService csrfTokenService;
     private final OrderService orderService;
 
-    // Erstellt den Bestell-Controller mit Authentifizierungs-, Warenkorb-, Token- und Bestell-Service.
-    public OrderController(AuthService authService, CartService cartService,
-            CsrfTokenService csrfTokenService, OrderService orderService) {
-        this.authService = authService;
+    public OrderController(UserRepository userRepository, CartService cartService, OrderService orderService) {
+        this.userRepository = userRepository;
         this.cartService = cartService;
-        this.csrfTokenService = csrfTokenService;
         this.orderService = orderService;
     }
 
     // Erstellt das Bestellformular und trägt den Namen des angemeldeten Kunden vorab ein.
     @GetMapping("/new")
-    public String showOrderForm(Model model, HttpSession session) {
-        User customer = authService.getAuthenticatedUser(session);
+    public String showOrderForm(Model model, HttpSession session, Principal principal) {
+        User customer = getCustomer(principal);
         CheckoutForm form = new CheckoutForm();
         form.setRecipientName(customer.getFirstname() + " " + customer.getLastname());
         addFormData(model, form, session);
@@ -56,8 +52,7 @@ public class OrderController {
     // Validiert das Bestellformular und speichert Bestellung und Positionen für den angemeldeten Kunden.
     @PostMapping("/new")
     public String submitOrder(@Valid @ModelAttribute("checkoutForm") CheckoutForm form,
-            BindingResult result, @RequestParam String csrfToken, Model model, HttpSession session) {
-        requireValidToken(session, csrfToken);
+            BindingResult result, Model model, HttpSession session, Principal principal) {
         ShoppingCart cart = cartService.getCart(session);
         if (cart.getQuantities().isEmpty()) {
             result.reject("cart.empty", "Der Warenkorb ist leer. Bitte zuerst Produkte auswählen.");
@@ -67,7 +62,7 @@ public class OrderController {
             return "order/order_form";
         }
 
-        User customer = authService.getAuthenticatedUser(session);
+        User customer = getCustomer(principal);
         Integer orderId = orderService.placeOrder(customer.getId(), form, cart.getQuantities());
         cartService.clear(session);
         return "redirect:/order/confirmation?orderId=" + orderId;
@@ -75,27 +70,24 @@ public class OrderController {
 
     // Lädt die Bestellbestätigung und prüft, ob die Bestellung dem angemeldeten Kunden gehört.
     @GetMapping("/confirmation")
-    public String showConfirmation(@RequestParam Integer orderId, Model model, HttpSession session) {
-        User customer = authService.getAuthenticatedUser(session);
+    public String showConfirmation(@RequestParam Integer orderId, Model model, Principal principal) {
+        User customer = getCustomer(principal);
         OrderConfirmationView confirmation = orderService.getConfirmation(orderId, customer.getId());
         model.addAttribute("confirmation", confirmation);
         return "order/order_confirm";
     }
 
-    // Füllt das Formular mit Warenkorbpositionen, Gesamtsumme und CSRF-Token.
+    // Füllt das Formular mit Warenkorbpositionen und Gesamtsumme.
     private void addFormData(Model model, CheckoutForm form, HttpSession session) {
         ShoppingCart cart = cartService.getCart(session);
         List<CartItemView> items = cartService.getItems(cart);
         model.addAttribute("checkoutForm", form);
         model.addAttribute("cartItems", items);
         model.addAttribute("cartTotal", cartService.getTotal(items));
-        model.addAttribute("csrfToken", csrfTokenService.getToken(session));
     }
 
-    // Bricht die Anfrage ab, wenn das übermittelte CSRF-Token ungültig ist.
-    private void requireValidToken(HttpSession session, String csrfToken) {
-        if (!csrfTokenService.isValid(session, csrfToken)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Das Formular ist abgelaufen. Bitte erneut laden.");
-        }
+    private User getCustomer(Principal principal) {
+        return userRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Konto nicht gefunden."));
     }
 }

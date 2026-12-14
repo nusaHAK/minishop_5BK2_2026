@@ -15,18 +15,18 @@
     <p th:text="${confirmation.address}"></p>
     <h2>Bestellte Produkte</h2>
     <table>
-        <thead>
-            <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
-        </thead>
-        <tbody>
-            <tr th:each="item : ${confirmation.items}">
-                <td th:text="${item.name}"></td>
-                <td th:text="${item.quantity}"></td>
-                <td th:text="${item.unitPrice}"></td>
-                <td th:text="${item.lineTotal}"></td>
-            </tr>
-        </tbody>
-    </table>
+            <thead>
+                <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${confirmation.items}">
+                    <td th:text="${item.name}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${item.unitPrice}"></td>
+                    <td th:text="${item.lineTotal}"></td>
+                </tr>
+            </tbody>
+        </table>
     <p>Gesamtbetrag: <span th:text="${confirmation.total}"></span></p>
     <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
 </body>

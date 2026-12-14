@@ -26,7 +26,7 @@ public class OrderProduct {
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("productId")
     @JoinColumn(name = "productId", nullable = false)
-    private CatalogProduct product;
+    private Product product;
 
     @Column(name = "quantity", nullable = false)
     private int quantity;
@@ -59,12 +59,12 @@ public class OrderProduct {
     }
 
     // Liefert das bestellte Produkt zurück.
-    public CatalogProduct getProduct() {
+    public Product getProduct() {
         return product;
     }
 
     // Verknüpft die Position mit dem bestellten Produkt.
-    public void setProduct(CatalogProduct product) {
+    public void setProduct(Product product) {
         this.product = product;
     }
 

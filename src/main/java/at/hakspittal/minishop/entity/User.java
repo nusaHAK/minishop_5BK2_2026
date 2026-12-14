@@ -2,6 +2,8 @@ package at.hakspittal.minishop.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,11 +29,18 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 191)
     private String email;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 50)
-    private String role;
+    private Role role;
 
     @Column(name = "passwordHash", nullable = false, length = 255)
     private String passwordHash;
+
+    @Column(nullable = false, length = 255)
+    private String password;
+
+    @Column(nullable = false, unique = true, length = 191)
+    private String username;
 
     // Stellt den parameterlosen Konstruktor für JPA bereit.
     public User() {
@@ -83,12 +92,12 @@ public class User {
     }
 
     // Liefert die Benutzerrolle zurück.
-    public String getRole() {
+    public Role getRole() {
         return role;
     }
 
     // Speichert die Benutzerrolle.
-    public void setRole(String role) {
+    public void setRole(Role role) {
         this.role = role;
     }
 
@@ -100,5 +109,21 @@ public class User {
     // Speichert den gehashten Passwortwert.
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 }

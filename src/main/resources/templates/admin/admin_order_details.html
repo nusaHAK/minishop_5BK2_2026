@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestelldetails</title>
+</head>
+<body>
+
+    <!-- Bestellinformationen -->
+    <h1>Bestelldetails</h1>
+    <p>Bestellnummer: <span th:text="${order.orderId}"></span></p>
+    <p>Bestelldatum:
+        <span th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></span>
+    </p>
+
+    <!-- Lieferadresse -->
+    <h2>Lieferadresse</h2>
+    <p th:text="${order.recipientName}"></p>
+    <p th:text="${order.address}"></p>
+
+    <!-- Bestellte Produkte -->
+    <h2>Bestellte Produkte</h2>
+
+    <table>
+            <thead>
+                <tr>
+                    <th>Produkt</th>
+                    <th>Menge</th>
+                    <th>Einzelpreis</th>
+                    <th>Gesamtpreis</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td th:text="${item.name}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${item.unitPrice} + ' €'"></td>
+                    <td th:text="${item.lineTotal} + ' €'"></td>
+                </tr>
+            </tbody>
+        </table>
+
+    <!-- Gesamtbetrag -->
+    <h3>Gesamtbetrag: <span th:text="${order.total} + ' €'"></span></h3>
+    <a th:href="@{/admin/orders}">Zurück zur Bestellübersicht</a>
+
+</body>
+</html>

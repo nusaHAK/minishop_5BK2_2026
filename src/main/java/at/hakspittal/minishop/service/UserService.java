@@ -64,7 +64,7 @@ public class UserService {
     }
 
     public boolean existsByEmail(String email) {
-        return userRepository.existsByEmail(email);
+        return userRepository.existsByEmailIgnoreCase(email);
     }
 
     public Optional<User> findByUsername(String username) {
@@ -72,7 +72,9 @@ public class UserService {
     }
 
     public Optional<User> findByUsernameOrEmail(String identifier) {
-        return userRepository.findByUsernameOrEmail(identifier, identifier);
+        return identifier.contains("@")
+                ? userRepository.findByEmailIgnoreCase(identifier)
+                : userRepository.findByUsername(identifier);
     }
 
     // Wird typischerweise beim Einrichten der Anwendung aufgerufen.

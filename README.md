@@ -20,8 +20,13 @@ String username = authentication.getName();
 
 ## Datenbank
 
-Die Anwendung verwendet die Datenbank `minishop5bk2`. Die Entities sind auf die vorhandenen Tabellen
-`products` und `users` abgebildet:
+Die Anwendung verwendet die lokale MySQL-Datenbank `minishop5bk2`. Lege die Datenbank vor dem ersten Start an.
+Spring Boot legt fehlende Tabellen aus [db/schema.sql](src/main/resources/db/schema.sql) an. Hibernate prüft anschließend die Zuordnung zum Java-Modell.
+Vorhandene Tabellen werden dabei weiterverwendet. Eine ältere Datenbank mit abweichenden Spalten braucht eine separate Migration.
+
+Die Tabelle `user_product` stammt aus der ursprünglichen SQL-Datei. Der Shop verwendet für Einkäufe `orders` und `order_items`.
+
+Die beiden Basistabellen enthalten:
 
 - `products`: `id`, `name`, `brand`, `price`, `madeIn`
 - `users`: `id`, `firstname`, `lastname`, `gender`, `email`, `role`, `passwordHash`, `password`, `username`

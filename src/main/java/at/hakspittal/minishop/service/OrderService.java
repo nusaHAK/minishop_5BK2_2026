@@ -6,17 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import at.hakspittal.minishop.entity.CatalogProduct;
+import at.hakspittal.minishop.entity.Product;
 import at.hakspittal.minishop.entity.Order;
 import at.hakspittal.minishop.entity.OrderProduct;
 import at.hakspittal.minishop.entity.OrderProductId;
 import at.hakspittal.minishop.entity.ShippingAddress;
 import at.hakspittal.minishop.entity.User;
 import at.hakspittal.minishop.form.CheckoutForm;
-import at.hakspittal.minishop.repository.CatalogProductRepository;
+import at.hakspittal.minishop.repository.ProductRepository;
 import at.hakspittal.minishop.repository.OrderProductRepository;
 import at.hakspittal.minishop.repository.OrderRepository;
 import at.hakspittal.minishop.repository.ShippingAddressRepository;
@@ -30,12 +32,12 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ShippingAddressRepository addressRepository;
     private final OrderProductRepository orderProductRepository;
-    private final CatalogProductRepository productRepository;
+    private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
     // Erstellt den Bestell-Service mit den benötigten Repositories.
     public OrderService(OrderRepository orderRepository, ShippingAddressRepository addressRepository,
-            OrderProductRepository orderProductRepository, CatalogProductRepository productRepository,
+            OrderProductRepository orderProductRepository, ProductRepository productRepository,
             UserRepository userRepository) {
         this.orderRepository = orderRepository;
         this.addressRepository = addressRepository;
@@ -76,7 +78,7 @@ public class OrderService {
                 throw new IllegalArgumentException("Die Produktanzahl muss zwischen 1 und 99 liegen.");
             }
 
-            CatalogProduct product = productRepository.findById(entry.getKey())
+            Product product = productRepository.findById(entry.getKey())
                     .orElseThrow(() -> new IllegalStateException(
                             "Ein Produkt im Warenkorb ist nicht mehr verfügbar."));
 
@@ -95,13 +97,26 @@ public class OrderService {
     // Lädt eine Bestellung nur für ihren Kunden und erstellt die Daten für die Bestätigungsseite.
     @Transactional(readOnly = true)
     public OrderConfirmationView getConfirmation(Integer orderId, Integer customerId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Die Bestellung wurde nicht gefunden."));
-        if (!order.getCustomer().getId().equals(customerId)) {
-            throw new IllegalArgumentException("Diese Bestellung gehört nicht zum angemeldeten Kunden.");
-        }
+        Order order = orderRepository.findByOrderIdAndCustomer_Id(orderId, customerId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bestellung nicht gefunden."));
 
-        List<OrderProduct> savedProducts = orderProductRepository.findAllByOrderOrderId(orderId);
+        return createOrderView(order);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Order> getAllOrders() {
+        return orderRepository.findAllByOrderByOrderDateDescOrderIdDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderConfirmationView getAdminOrder(Integer orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Bestellung nicht gefunden."));
+        return createOrderView(order);
+    }
+
+    private OrderConfirmationView createOrderView(Order order) {
+        List<OrderProduct> savedProducts = orderProductRepository.findAllByOrderOrderId(order.getOrderId());
         List<OrderItemView> items = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         for (OrderProduct savedProduct : savedProducts) {

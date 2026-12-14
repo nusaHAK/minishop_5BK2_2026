@@ -10,12 +10,16 @@
 <body>
     <h1>MiniShop</h1>
     <p>Willkommen im MiniShop.</p>
-    <p>
-        <a th:href="@{/login}">Anmelden</a> |
+    <p th:unless="${signedIn}">
+        <a th:href="@{/login}">Anmelden</a>
         <a th:href="@{/register}">Registrieren</a>
-        <form th:action="@{/logout}" method="post">
-        <button type="submit">Abmelden</button>
-    </form>
     </p>
+    <div th:if="${signedIn}">
+        <a th:unless="${admin}" th:href="@{/shop}">Zum Shop</a>
+        <a th:if="${admin}" th:href="@{/admin/orders}">Bestellverwaltung</a>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Abmelden</button>
+        </form>
+    </div>
 </body>
 </html>
