@@ -1,51 +1,29 @@
 <!DOCTYPE html>
-<!-- Neue Registrierungsseite für persönliche Daten und Zugangsdaten. -->
+<!-- Diese Seite legt einen eindeutigen Kunden anhand seiner E-Mail-Adresse an. -->
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrierung - MiniShop</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Kundenkonto erstellen</title>
 </head>
 <body>
-    <h1>Konto registrieren</h1>
-
-    <!-- Zeigt serverseitige Validierungsfehler. -->
-    <div th:if="${error}" th:text="${error}" style="color:red"></div>
-
-    <!-- Sammelt persönliche Daten und zweimalige Eingabe des Passworts. -->
-    <form th:action="@{/register}" method="post">
-        <label>Vorname
-            <input type="text" name="firstname" maxlength="100" required>
-        </label>
-        <br><br>
-        <label>Nachname
-            <input type="text" name="lastname" maxlength="100" required>
-        </label>
-        <br><br>
-        <label>Geschlecht (optional)
-            <input type="text" name="gender" maxlength="20">
-        </label>
-        <br><br>
-        <label>Benutzername
-            <input type="text" name="username" minlength="3" required>
-        </label>
-        <br><br>
-        <label>E-Mail
-            <input type="email" name="email" required>
-        </label>
-        <br><br>
-        <label>Passwort
-            <input type="password" name="password" minlength="8" required>
-        </label>
-        <br><br>
-        <label>Passwort wiederholen
-            <input type="password" name="passwordRepeat" minlength="8" required>
-        </label>
-        <br><br>
-        <button type="submit">Registrieren</button>
+    <h1>Kundenkonto erstellen</h1>
+    <form th:action="@{/register}" th:object="${registrationForm}" method="post">
+        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
+        <label for="firstname">Vorname</label>
+        <input id="firstname" type="text" th:field="*{firstname}" required maxlength="100">
+        <div th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"></div>
+        <label for="lastname">Nachname</label>
+        <input id="lastname" type="text" th:field="*{lastname}" required maxlength="100">
+        <div th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}"></div>
+        <label for="email">E-Mail</label>
+        <input id="email" type="email" th:field="*{email}" required maxlength="191">
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <label for="password">Passwort (mindestens 12 Zeichen)</label>
+        <input id="password" type="password" name="password" required minlength="12" maxlength="128">
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        <button type="submit">Konto erstellen</button>
     </form>
-
-    <p>Bereits registriert? <a th:href="@{/login}">Zum Login</a></p>
+    <p>Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
 </body>
 </html>

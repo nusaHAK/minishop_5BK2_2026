@@ -1,116 +1,110 @@
 package at.hakspittal.minishop.controller;
 
-import java.util.regex.Pattern;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
-import at.hakspittal.minishop.service.UserService;
+import at.hakspittal.minishop.entity.User;
+import at.hakspittal.minishop.form.LoginForm;
+import at.hakspittal.minishop.form.RegistrationForm;
+import at.hakspittal.minishop.service.AuthService;
+import at.hakspittal.minishop.service.CsrfTokenService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 @Controller
-// Diese Klasse verarbeitet HTTP-Anfragen für Login und Registrierung.
-// Sie ist ein Controller: Methoden werden über ihre URL-Mappings aufgerufen
-// und liefern entweder eine HTML-Vorlage oder eine Weiterleitungsadresse zurück.
 public class AuthController {
 
-    // Wird per Konstruktor von Spring automatisch bereitgestellt.
-    // Der Controller delegiert Datenbankoperationen an diesen Service.
-    private final UserService userService;
+    private final AuthService authService;
+    private final CsrfTokenService csrfTokenService;
 
-    // Enthält einen regulären Ausdruck zur Prüfung der einfachen E-Mail-Struktur.
-    // Er prüft insbesondere, ob @ und der Punkt in der Domain vorhanden sind.
-    private final Pattern emailPattern =
-            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-
-    // Spring erzeugt den Controller und übergibt automatisch die passende
-    // UserService-Instanz. Das nennt man Dependency Injection.
-    public AuthController(UserService userService) {
-        this.userService = userService;
+    // Erstellt den Authentifizierungs-Controller mit den benötigten Services.
+    public AuthController(AuthService authService, CsrfTokenService csrfTokenService) {
+        this.authService = authService;
+        this.csrfTokenService = csrfTokenService;
     }
 
-    // Bei einem GET-Aufruf von /login wird nur die Login-Vorlage geladen.
-    // Spring sucht dafür unter templates nach auth/login.html.
+    // Zeigt das Anmeldeformular mit einem CSRF-Token für die Sitzung an.
     @GetMapping("/login")
-    public String login() {
+    public String showLogin(Model model, HttpSession session) {
+        model.addAttribute("loginForm", new LoginForm());
+        model.addAttribute("csrfToken", csrfTokenService.getToken(session));
         return "auth/login";
     }
 
-    // Bei einem GET-Aufruf von /register wird das leere Registrierungsformular
-    // aus der Vorlage auth/register.html angezeigt.
+    // Prüft Anmeldung und CSRF-Token, erneuert die Sitzung und leitet zur Bestellung weiter.
+    @PostMapping("/login")
+    public String login(@Valid @ModelAttribute("loginForm") LoginForm form,
+            BindingResult result, @RequestParam String csrfToken, Model model,
+            HttpServletRequest request, HttpSession session) {
+        requireValidToken(session, csrfToken);
+        if (result.hasErrors()) {
+            model.addAttribute("csrfToken", csrfTokenService.getToken(session));
+            return "auth/login";
+        }
+
+        User user = authService.authenticate(form.getEmail(), form.getPassword()).orElse(null);
+        if (user == null) {
+            result.reject("login.invalid", "E-Mail-Adresse oder Passwort ist nicht korrekt.");
+            model.addAttribute("csrfToken", csrfTokenService.getToken(session));
+            return "auth/login";
+        }
+
+        request.changeSessionId();
+        session.setAttribute(AuthService.USER_ID_SESSION_KEY, user.getId());
+        session.removeAttribute("csrfToken");
+        return "redirect:/order/new";
+    }
+
+    // Zeigt das Registrierungsformular mit einem CSRF-Token für die Sitzung an.
     @GetMapping("/register")
-    public String registerForm() {
+    public String showRegistration(Model model, HttpSession session) {
+        model.addAttribute("registrationForm", new RegistrationForm());
+        model.addAttribute("csrfToken", csrfTokenService.getToken(session));
         return "auth/register";
     }
 
-    // Diese Methode behandelt das Absenden des Formulars mit HTTP POST.
-    // @RequestParam verbindet die Formularfelder mit den Java-Methodenparametern.
-    // Das Model erlaubt es, Fehlernachrichten an die HTML-Vorlage zu übergeben.
+    // Validiert die Registrierung, erstellt das Konto und meldet den neuen Kunden an.
     @PostMapping("/register")
-    public String registerUser(@RequestParam String firstname,
-                           @RequestParam String lastname,
-                           @RequestParam(required = false) String gender,
-                           @RequestParam String username,
-                           @RequestParam String email,
-                           @RequestParam String password,
-                           @RequestParam("passwordRepeat") String passwordRepeat,
-                           Model model) {
-        // Zuerst werden alle Pflichtfelder und Bedingungen lokal geprüft.
-        // Bei jedem Fehler wird die Registration-Seite erneut mit einer Nachricht angezeigt.
-        if (username == null || username.isBlank()) {
-            model.addAttribute("error", "Bitte einen Benutzernamen eingeben.");
+    public String register(@Valid @ModelAttribute("registrationForm") RegistrationForm form,
+            BindingResult result, @RequestParam String csrfToken, Model model,
+            HttpServletRequest request, HttpSession session) {
+        requireValidToken(session, csrfToken);
+        if (form.getEmail() != null && !form.getEmail().isBlank()
+                && authService.findByEmail(form.getEmail()).isPresent()) {
+            result.rejectValue("email", "email.exists", "Diese E-Mail-Adresse ist bereits registriert.");
+        }
+        if (result.hasErrors()) {
+            model.addAttribute("csrfToken", csrfTokenService.getToken(session));
             return "auth/register";
         }
 
-        // isBlank() erkennt zusätzlich leere Zeichenketten mit nur Leerzeichen.
-        // isEmpty() würde dagegen nur eine Zeichenkette der Länge null erkennen.
-        if (username.length() < 3) {
-            model.addAttribute("error", "Der Benutzername muss mindestens 3 Zeichen lang sein.");
-            return "auth/register";
-        }
+        User user = authService.register(form);
+        request.changeSessionId();
+        session.setAttribute(AuthService.USER_ID_SESSION_KEY, user.getId());
+        session.removeAttribute("csrfToken");
+        return "redirect:/order/new";
+    }
 
-        // Ein Aufruf von matcher(email).matches() prüft die komplette Zeichenkette
-        // gegen das oben definierte E-Mail-Muster.
-        if (email == null || !emailPattern.matcher(email).matches()) {
-            model.addAttribute("error", "Bitte eine gültige E-Mail-Adresse eingeben.");
-            return "auth/register";
-        }
+    // Prüft das CSRF-Token und beendet die aktuelle Sitzung.
+    @PostMapping("/logout")
+    public String logout(@RequestParam String csrfToken, HttpSession session) {
+        requireValidToken(session, csrfToken);
+        session.invalidate();
+        return "redirect:/login";
+    }
 
-        // Das Passwort muss aus mindestens acht Zeichen bestehen.
-        if (password == null || password.length() < 8) {
-            model.addAttribute("error", "Das Passwort muss mindestens 8 Zeichen lang sein.");
-            return "auth/register";
-        }
-
-        // Beide eingegebenen Passwortwerte müssen exakt übereinstimmen.
-        if (!password.equals(passwordRepeat)) {
-            model.addAttribute("error", "Die beiden Passwörter stimmen nicht überein.");
-            return "auth/register";
-        }
-
-        try {
-            // trim() entfernt Leerzeichen am Anfang und Ende.
-            // Die E-Mail wird zusätzlich kleingeschrieben, damit sie einheitlich gespeichert wird.
-            // gender ist optional: Bei einem leeren Feld wird null statt eines Leertexts gespeichert.
-            userService.registerUser(
-                    firstname.trim(),
-                    lastname.trim(),
-                    gender == null || gender.isBlank() ? null : gender.trim(),
-                    username.trim(),
-                    email.trim().toLowerCase(),
-                    password);
-
-            // "redirect:" weist den Browser an, eine neue URL aufzurufen.
-            // registered ist ein URL-Parameter, den die Login-Seite auswerten kann.
-            return "redirect:/login?registered";
-        } catch (IllegalArgumentException exception) {
-            // Der Service meldet Probleme wie einen bereits verwendeten Benutzernamen
-            // oder eine bereits verwendete E-Mail-Adresse als IllegalArgumentException.
-            // Deren Nachricht wird auf der Formularseite angezeigt.
-            model.addAttribute("error", exception.getMessage());
-            return "auth/register";
+    // Bricht die Anfrage ab, wenn das übermittelte CSRF-Token ungültig ist.
+    private void requireValidToken(HttpSession session, String csrfToken) {
+        if (!csrfTokenService.isValid(session, csrfToken)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Das Formular ist abgelaufen. Bitte erneut laden.");
         }
     }
 }

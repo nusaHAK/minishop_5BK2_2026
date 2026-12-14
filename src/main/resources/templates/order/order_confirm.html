@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Diese Seite bestätigt eine gespeicherte Bestellung des angemeldeten Kunden. -->
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestellung bestätigt</title>
+</head>
+<body>
+    <h1>Vielen Dank für deine Bestellung</h1>
+    <p>Bestellnummer: <span th:text="${confirmation.orderId}"></span></p>
+    <p>Bestelldatum: <span th:text="${confirmation.orderDate}"></span></p>
+    <h2>Lieferung an</h2>
+    <p th:text="${confirmation.recipientName}"></p>
+    <p th:text="${confirmation.address}"></p>
+    <h2>Bestellte Produkte</h2>
+    <table>
+        <thead>
+            <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${confirmation.items}">
+                <td th:text="${item.name}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td th:text="${item.unitPrice}"></td>
+                <td th:text="${item.lineTotal}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <p>Gesamtbetrag: <span th:text="${confirmation.total}"></span></p>
+    <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
+</body>
+</html>
