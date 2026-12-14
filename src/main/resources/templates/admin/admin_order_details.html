@@ -50,6 +50,9 @@
     <h3 class="summe">Gesamtbetrag: <span th:text="${order.total} + ' €'"></span></h3>
     <a th:href="@{/admin/orders}">Zurück zur Bestellübersicht</a>
 
+    <form th:action="@{/admin/orders/{id}/invoice(id=${order.orderId})}" method="get">
+        <button type="submit">Rechnung herunterladen</button>
+    </form>
 </main>
 </body>
 </html>

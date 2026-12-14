@@ -1,6 +1,7 @@
 package at.hakspittal.minishop.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -130,6 +131,23 @@ class CheckoutFlowIntegrationTest {
         mockMvc.perform(get("/order/confirmation")
                         .with(user(otherUsername).roles("CUSTOMER"))
                         .param("orderId", orderId))
+                .andExpect(status().isNotFound());
+
+        String invoice = "/order/" + orderId + "/invoice";
+        String adminInvoice = "/admin/orders/" + orderId + "/invoice";
+        mockMvc.perform(get(adminInvoice)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get(invoice)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get(invoice).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("attachment")));
+        mockMvc.perform(get(invoice).with(user(otherUsername).roles("CUSTOMER")))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(adminInvoice).session(session)).andExpect(status().isForbidden());
+        mockMvc.perform(get(adminInvoice).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"));
+        mockMvc.perform(get("/admin/orders/-1/invoice").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isNotFound());
     }
 }
