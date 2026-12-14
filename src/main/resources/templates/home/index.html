@@ -8,18 +8,20 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <h1>MiniShop</h1>
-    <p>Willkommen im MiniShop.</p>
-    <p th:unless="${signedIn}">
-        <a th:href="@{/login}">Anmelden</a>
+<header th:replace="~{kopf :: kopf('gast')}"></header>
+<main class="schmal">
+    <h1>Willkommen im MiniShop.</h1>
+    <p class="start" th:unless="${signedIn}">
+        <a th:href="@{/login}" class="aktion">Anmelden</a>
         <a th:href="@{/register}">Registrieren</a>
     </p>
-    <div th:if="${signedIn}">
-        <a th:unless="${admin}" th:href="@{/shop}">Zum Shop</a>
-        <a th:if="${admin}" th:href="@{/admin/orders}">Bestellverwaltung</a>
+    <div class="start" th:if="${signedIn}">
+        <a th:unless="${admin}" th:href="@{/shop}" class="aktion">Zum Shop</a>
+        <a th:if="${admin}" th:href="@{/admin/orders}" class="aktion">Bestellverwaltung</a>
         <form th:action="@{/logout}" method="post">
             <button type="submit">Abmelden</button>
         </form>
     </div>
+</main>
 </body>
 </html>

@@ -5,24 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Warenkorb</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('kunde')}"></header>
+<main>
     <h1>Warenkorb</h1>
     <p><a th:href="@{/shop}">Weiter einkaufen</a></p>
     <p th:if="${#lists.isEmpty(cartItems)}">Der Warenkorb ist leer.</p>
-    <table th:if="${!#lists.isEmpty(cartItems)}">
+    <div class="tabelle">
+        <table class="positionen" th:if="${!#lists.isEmpty(cartItems)}">
             <thead>
                 <tr><th>Produkt</th><th>Anzahl</th><th>Einzelpreis</th><th>Summe</th><th>Aktion</th></tr>
             </thead>
             <tbody>
                 <tr th:each="item : ${cartItems}">
-                    <td th:text="${item.name}"></td>
-                    <td th:text="${item.quantity}"></td>
-                    <td th:text="${item.unitPrice}"></td>
-                    <td th:text="${item.lineTotal}"></td>
-                    <td>
+                    <td data-label="Produkt" th:text="${item.name}"></td>
+                    <td data-label="Anzahl" th:text="${item.quantity}"></td>
+                    <td data-label="Einzelpreis" th:text="${item.unitPrice}"></td>
+                    <td data-label="Summe" th:text="${item.lineTotal}"></td>
+                    <td data-label="Aktion">
                         <form th:action="@{/cart/remove/{id}(id=${item.productId})}" method="post">
-                            <button type="submit">Entfernen</button>
+                            <button type="submit" class="danger">Entfernen</button>
                         </form>
                     </td>
                 </tr>
@@ -31,6 +35,8 @@
                 <tr><th colspan="3">Gesamt</th><td th:text="${cartTotal}"></td><td></td></tr>
             </tfoot>
         </table>
-    <p th:if="${!#lists.isEmpty(cartItems)}"><a th:href="@{/order/new}">Zur Kasse</a></p>
+    </div>
+    <p th:if="${!#lists.isEmpty(cartItems)}"><a th:href="@{/order/new}" class="aktion">Zur Kasse</a></p>
+</main>
 </body>
 </html>

@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bestelldetails</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('admin')}"></header>
+<main>
 
     <!-- Bestellinformationen -->
     <h1>Bestelldetails</h1>
@@ -22,7 +25,8 @@
     <!-- Bestellte Produkte -->
     <h2>Bestellte Produkte</h2>
 
-    <table>
+    <div class="tabelle">
+        <table class="positionen">
             <thead>
                 <tr>
                     <th>Produkt</th>
@@ -33,17 +37,19 @@
             </thead>
             <tbody>
                 <tr th:each="item : ${order.items}">
-                    <td th:text="${item.name}"></td>
-                    <td th:text="${item.quantity}"></td>
-                    <td th:text="${item.unitPrice} + ' €'"></td>
-                    <td th:text="${item.lineTotal} + ' €'"></td>
+                    <td data-label="Produkt" th:text="${item.name}"></td>
+                    <td data-label="Menge" th:text="${item.quantity}"></td>
+                    <td data-label="Einzelpreis" th:text="${item.unitPrice} + ' €'"></td>
+                    <td data-label="Gesamtpreis" th:text="${item.lineTotal} + ' €'"></td>
                 </tr>
             </tbody>
         </table>
+    </div>
 
     <!-- Gesamtbetrag -->
-    <h3>Gesamtbetrag: <span th:text="${order.total} + ' €'"></span></h3>
+    <h3 class="summe">Gesamtbetrag: <span th:text="${order.total} + ' €'"></span></h3>
     <a th:href="@{/admin/orders}">Zurück zur Bestellübersicht</a>
 
+</main>
 </body>
 </html>

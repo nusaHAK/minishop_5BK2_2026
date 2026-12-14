@@ -6,41 +6,44 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produkt anlegen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('admin')}"></header>
+<main>
 
     <h1>Produktübersicht</h1>
-    <a th:href="@{/admin/products/new}">Produkt hinzufügen</a><br>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Abmelden</button>
-    </form>
-    <table border="1">
-        <tr>
-        <th>Produkt-Id</th>
-        <th>Name</th>
-        <th>Marke</th>
-        <th>Herkunftsland</th>
-        <th>Preis</th>
-        <th>Aktionen</th>
-        </tr>
-    
-        <!-- Für jedes Produkt in der Tabelle Product soll eine Zeile in der
-             Tabelle ausgegeben werden. -->
-        <tr th:each="product : ${listProductsView}">
-            <td th:text="${product.id}"></td>
-            <td th:text="${product.name}"></td>
-            <td th:text="${product.brand}"></td>
-            <td th:text="${product.madeIn}"></td>
-            <td th:text="${product.price}"></td>
-            <td><a th:href="@{'/admin/products/edit/' + ${product.id}}">Bearbeiten</a>
-            <br>
-            <a th:href="@{'/admin/products/delete/' + ${product.id}}"
-                onclick="return confirm('Wollen Sie wirklich diese Produkt löschen?');">Löschen</a></td>
-        </tr>
-    </table>
+    <a th:href="@{/admin/products/new}" class="aktion">Produkt hinzufügen</a><br>
+    <div class="tabelle">
+        <table class="produkte">
+            <tr>
+            <th>Produkt-Id</th>
+            <th>Name</th>
+            <th>Marke</th>
+            <th>Herkunftsland</th>
+            <th>Preis</th>
+            <th>Aktionen</th>
+            </tr>
+        
+            <!-- Für jedes Produkt in der Tabelle Product soll eine Zeile in der
+                 Tabelle ausgegeben werden. -->
+            <tr th:each="product : ${listProductsView}">
+                <td data-label="Produkt-Id" th:text="${product.id}"></td>
+                <td data-label="Name" th:text="${product.name}"></td>
+                <td data-label="Marke" th:text="${product.brand}"></td>
+                <td data-label="Herkunftsland" th:text="${product.madeIn}"></td>
+                <td data-label="Preis" th:text="${product.price}"></td>
+                <td data-label="Aktionen"><a th:href="@{'/admin/products/edit/' + ${product.id}}">Bearbeiten</a>
+                <br>
+                <a th:href="@{'/admin/products/delete/' + ${product.id}}"
+                    onclick="return confirm('Wollen Sie wirklich diese Produkt löschen?');">Löschen</a></td>
+            </tr>
+        </table>
+    </div>
 
 
 
 
+</main>
 </body>
 </html>

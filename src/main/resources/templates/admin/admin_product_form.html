@@ -5,66 +5,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${productView.id} != null ? 'Produkt bearbeiten' : 'Produkt anlegen'">Produkt anlegen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 
 <body>
+<header th:replace="~{kopf :: kopf('admin')}"></header>
+<main class="schmal">
     <h1 th:text="${productView.id} != null ? 'Produkt bearbeiten' : 'Neues Produkt anlegen'"></h1>
-    <form th:action="@{/logout}" method="post">
-        <button type="submit">Abmelden</button>
-    </form>
 
     <form th:action="@{/admin/products/save}" th:object="${productView}" method="post">
-        <table border="0" cellpadding="10">
-            <!-- ID-Feld nur anzeigen, wenn Produkt bereits existiert -->
-            <tr th:if="${productView.id} != null">
-                <td>Produkt-ID</td>
-                <td>
-                    <input type="text" th:field="*{id}" readonly>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Produktname</td>
-                <td>
-                    <input type="text" th:field="*{name}" required>
-                    <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color:red"></div>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Marke</td>
-                <td>
-                    <input type="text" th:field="*{brand}" maxlength="100">
-                    <div th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}" style="color:red"></div>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Herkunftsland</td>
-                <td>
-                    <input type="text" th:field="*{madeIn}" maxlength="100">
-                    <div th:if="${#fields.hasErrors('madeIn')}" th:errors="*{madeIn}" style="color:red"></div>
-                </td>
-            </tr>
-
-            <tr>
-                <td>Preis</td>
-                <td>
-                    <input type="number" step="0.01" th:field="*{price}" min="0.01" required>
-                    <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}" style="color:red"></div>
-                </td>
-            </tr>
-
-            <tr>
-                <td colspan="2">
-                    <!-- Button-Text dynamisch je nach Modus -->
-                    <button type="submit" th:text="${productView.id} != null ? 'Änderungen speichern' : 'Neues Produkt speichern'"></button>
-                    &nbsp;
-                    <a th:href="@{/admin/products}">Abbrechen</a>
-                </td>
-            </tr>
-        </table>
+        <!-- ID-Feld nur anzeigen, wenn Produkt bereits existiert -->
+        <div th:if="${productView.id} != null">
+            <label for="id">Produkt-ID</label>
+            <input type="text" th:field="*{id}" readonly>
+        </div>
+        <label for="name">Produktname</label>
+        <input type="text" th:field="*{name}" required>
+        <div class="fehler" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        <label for="brand">Marke</label>
+        <input type="text" th:field="*{brand}" maxlength="100">
+        <div class="fehler" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}"></div>
+        <label for="madeIn">Herkunftsland</label>
+        <input type="text" th:field="*{madeIn}" maxlength="100">
+        <div class="fehler" th:if="${#fields.hasErrors('madeIn')}" th:errors="*{madeIn}"></div>
+        <label for="price">Preis</label>
+        <input type="number" step="0.01" th:field="*{price}" min="0.01" required>
+        <div class="fehler" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+        <!-- Button-Text dynamisch je nach Modus -->
+        <button type="submit" th:text="${productView.id} != null ? 'Änderungen speichern' : 'Neues Produkt speichern'"></button>
+        &nbsp;
+        <a th:href="@{/admin/products}">Abbrechen</a>
     </form>
+</main>
 </body>
 
 </html>

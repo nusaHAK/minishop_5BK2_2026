@@ -5,36 +5,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kundenkonto erstellen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('gast')}"></header>
+<main class="schmal">
     <h1>Kundenkonto erstellen</h1>
     <form th:action="@{/register}" th:object="${registrationForm}" method="post">
-        <div th:if="${#fields.hasGlobalErrors()}">
+        <div class="fehler" th:if="${#fields.hasGlobalErrors()}">
             <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
         </div>
         <label for="firstname">Vorname</label>
         <input id="firstname" type="text" th:field="*{firstname}" required maxlength="100">
-        <div th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}"></div>
         <label for="lastname">Nachname</label>
         <input id="lastname" type="text" th:field="*{lastname}" required maxlength="100">
-        <div th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}"></div>
         <label for="gender">Geschlecht (optional)</label>
         <input id="gender" type="text" th:field="*{gender}" maxlength="20">
-        <div th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></div>
         <label for="username">Benutzername</label>
         <input id="username" type="text" th:field="*{username}" autocomplete="username" required minlength="3" maxlength="191">
-        <div th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
         <label for="email">E-Mail</label>
         <input id="email" type="email" th:field="*{email}" required maxlength="191">
-        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
         <label for="password">Passwort (mindestens 12 Zeichen)</label>
         <input id="password" type="password" name="password" required minlength="12" maxlength="128">
-        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
         <label for="passwordRepeat">Passwort wiederholen</label>
         <input id="passwordRepeat" type="password" name="passwordRepeat" autocomplete="new-password" required minlength="12" maxlength="128">
-        <div th:if="${#fields.hasErrors('passwordRepeat')}" th:errors="*{passwordRepeat}"></div>
+        <div class="fehler" th:if="${#fields.hasErrors('passwordRepeat')}" th:errors="*{passwordRepeat}"></div>
         <button type="submit">Konto erstellen</button>
     </form>
     <p>Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
+</main>
 </body>
 </html>

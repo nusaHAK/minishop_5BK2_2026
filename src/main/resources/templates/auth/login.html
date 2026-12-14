@@ -5,10 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anmelden</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('gast')}"></header>
+<main class="schmal">
     <h1>Anmelden</h1>
-    <p th:if="${param.error}">Benutzername, E-Mail-Adresse oder Passwort ist falsch.</p>
+    <p class="fehler" th:if="${param.error}">Benutzername, E-Mail-Adresse oder Passwort ist falsch.</p>
     <p th:if="${param.registered}">Registrierung erfolgreich. Bitte anmelden.</p>
     <p th:if="${param.logout}">Du wurdest abgemeldet.</p>
     <form th:action="@{/login}" method="post">
@@ -19,5 +22,6 @@
         <button type="submit">Anmelden</button>
     </form>
     <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
+</main>
 </body>
 </html>

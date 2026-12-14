@@ -5,8 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bestellung bestätigt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('kunde')}"></header>
+<main>
     <h1>Vielen Dank für deine Bestellung</h1>
     <p>Bestellnummer: <span th:text="${confirmation.orderId}"></span></p>
     <p>Bestelldatum: <span th:text="${confirmation.orderDate}"></span></p>
@@ -14,20 +17,23 @@
     <p th:text="${confirmation.recipientName}"></p>
     <p th:text="${confirmation.address}"></p>
     <h2>Bestellte Produkte</h2>
-    <table>
+    <div class="tabelle">
+        <table class="positionen">
             <thead>
                 <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
             </thead>
             <tbody>
                 <tr th:each="item : ${confirmation.items}">
-                    <td th:text="${item.name}"></td>
-                    <td th:text="${item.quantity}"></td>
-                    <td th:text="${item.unitPrice}"></td>
-                    <td th:text="${item.lineTotal}"></td>
+                    <td data-label="Produkt" th:text="${item.name}"></td>
+                    <td data-label="Anzahl" th:text="${item.quantity}"></td>
+                    <td data-label="Preis bei Bestellung" th:text="${item.unitPrice}"></td>
+                    <td data-label="Summe" th:text="${item.lineTotal}"></td>
                 </tr>
             </tbody>
         </table>
-    <p>Gesamtbetrag: <span th:text="${confirmation.total}"></span></p>
+    </div>
+    <p class="summe">Gesamtbetrag: <span th:text="${confirmation.total}"></span></p>
     <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
+</main>
 </body>
 </html>
