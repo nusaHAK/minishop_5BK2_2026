@@ -40,7 +40,9 @@ public class GithubUserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException(new OAuth2Error("github_profile_missing"));
         }
 
+        // Die GitHub-ID bleibt gleich, auch wenn der Benutzer seinen Namen bei GitHub ändert.
         GithubAccount account = entityManager.find(GithubAccount.class, id.longValue());
+        // Beim ersten Login legen wir einen Kunden an. Später laden wir das verknüpfte Konto.
         User customer = account == null ? createCustomer(id.longValue(), login) : account.getCustomer();
 
         // Principal.getName() liefert dadurch den lokalen Benutzernamen für den Bestell-Controller.
@@ -52,8 +54,10 @@ public class GithubUserService extends DefaultOAuth2UserService {
         String username = "github-" + UUID.randomUUID();
         // Platzhalter für das vorhandene Pflichtfeld. GitHub-E-Mail-Adressen werden nicht abgefragt.
         String email = username + "@minishop.invalid";
+        // UserService speichert die Rolle CUSTOMER und hasht das zufällige Passwort.
         User customer = userService.registerUser(githubLogin, "", null, username, email,
                 UUID.randomUUID().toString());
+        // Die Tabelle github_accounts merkt sich, welche GitHub-ID zu welchem Kunden gehört.
         entityManager.persist(new GithubAccount(githubId, customer));
         return customer;
     }

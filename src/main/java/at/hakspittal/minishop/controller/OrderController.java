@@ -91,6 +91,7 @@ public class OrderController {
         User customer = getCustomer(principal);
         OrderConfirmationView confirmation = orderService.getConfirmation(orderId, customer.getId());
         model.addAttribute("confirmation", confirmation);
+        // Der View zeigt den Stripe-Button nur bei eingerichteter Sandbox.
         model.addAttribute("stripeEnabled", paymentService.isStripeEnabled());
         return "order/order_confirm";
     }

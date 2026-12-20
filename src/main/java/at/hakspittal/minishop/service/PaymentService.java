@@ -43,6 +43,7 @@ public class PaymentService {
         this.orders = orders;
         this.orderService = orderService;
         this.checkouts = checkouts;
+        // Der Schlüssel kommt aus der lokalen Konfiguration. Der MiniShop akzeptiert Testschlüssel.
         if (!key.isBlank() && !key.startsWith("sk_test_") && !key.startsWith("rk_test_")) {
             throw new IllegalArgumentException("MiniShop benötigt einen Stripe-Testschlüssel.");
         }
@@ -56,9 +57,11 @@ public class PaymentService {
         return stripe != null && webhookSecret.startsWith("whsec_");
     }
 
+    // JPA speichert die Statusänderung beim Abschluss der Transaktion.
     @Transactional
     public void payDummy(Integer orderId, Integer customerId) {
         Order order = findCustomerOrder(orderId, customerId);
+        // Nur eine offene Bestellung wird als simuliert bezahlt markiert. Ein zweiter Klick ändert sie nicht.
         if ("pending".equals(order.getPayment())) {
             order.setPayment("dummy_paid");
         }
@@ -74,6 +77,7 @@ public class PaymentService {
             return null;
         }
 
+        // Einen bereits geöffneten Checkout können wir mit seiner gespeicherten Session-ID fortsetzen.
         String previousId = "first";
         StripeCheckout previous = checkouts.findById(orderId).orElse(null);
         if (previous != null) {
@@ -94,6 +98,7 @@ public class PaymentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Für diese Bestellsumme ist im Shop nur die Simulation verfügbar.");
         }
         String confirmation = baseUrl + "/order/confirmation?orderId=" + orderId;
+        // Mit diesen Daten erstellt das Stripe-SDK die Checkout-Seite für genau diese Bestellung.
         SessionCreateParams params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setClientReferenceId(orderId.toString())
@@ -113,6 +118,7 @@ public class PaymentService {
         RequestOptions options = RequestOptions.builder().setIdempotencyKey(
                 "minishop-" + orderId + "-" + order.getOrderDate() + "-" + previousId).build();
         Session checkout = stripe.v1().checkout().sessions().create(params, options);
+        // Die Session-ID brauchen wir später, um die Stripe-Nachricht der Bestellung zuzuordnen.
         checkouts.save(new StripeCheckout(orderId, checkout.getId()));
         order.setPayment("stripe_pending");
         return checkout.getUrl();
@@ -131,6 +137,7 @@ public class PaymentService {
             if (payload == null || !payload.isObject()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ungültiges Stripe-Ereignis.");
             }
+            // Das Stripe-SDK prüft mit dem Signing Secret, ob die Nachricht von Stripe stammt.
             event = Webhook.constructEvent(body, signature, webhookSecret);
         } catch (SignatureVerificationException | JsonProcessingException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ungültiger Stripe-Webhook.");
@@ -163,16 +170,19 @@ public class PaymentService {
             return;
         }
         Order order = orders.findForPayment(orderId).orElse(null);
+        // Die Bestellnummer und die gespeicherte Checkout-Session müssen zusammenpassen.
         StripeCheckout saved = checkouts.findById(orderId).orElse(null);
         if (order == null || saved == null || !sessionId.equals(saved.getSessionId())
                 || !("stripe_pending".equals(order.getPayment()) || "stripe_failed".equals(order.getPayment()))) {
             return;
         }
+        // Wir vergleichen Testmodus, Währung und Betrag mit den Daten des Shops.
         if (!Boolean.FALSE.equals(checkout.getLivemode()) || !"payment".equals(checkout.getMode())
                 || !"eur".equals(checkout.getCurrency()) || !"complete".equals(checkout.getStatus())
                 || !Long.valueOf(amountInCents(orderId, order.getCustomer().getId())).equals(checkout.getAmountTotal())) {
             return;
         }
+        // Die Bestätigungsseite liest danach diesen Status aus der Datenbank.
         if ("paid".equals(checkout.getPaymentStatus())) {
             order.setPayment("stripe_paid");
         } else if ("checkout.session.async_payment_failed".equals(type)) {
@@ -180,6 +190,7 @@ public class PaymentService {
         }
     }
 
+    // Die Bestellnummer allein reicht nicht. Die Bestellung muss zum angemeldeten Kunden gehören.
     private Order findCustomerOrder(Integer orderId, Integer customerId) {
         Order order = orders.findForPayment(orderId).orElse(null);
         if (order == null || !customerId.equals(order.getCustomer().getId())) {
@@ -190,6 +201,7 @@ public class PaymentService {
 
     private long amountInCents(Integer orderId, Integer customerId) {
         String total = orderService.getConfirmation(orderId, customerId).getTotal();
+        // Stripe erwartet Cent. Aus der gespeicherten Summe 15,00 EUR wird damit 1500.
         return new BigDecimal(total).movePointRight(2).longValueExact();
     }
 }

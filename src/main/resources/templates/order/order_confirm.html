@@ -36,6 +36,7 @@
     <p class="summe">Gesamtbetrag <span th:text="${confirmation.total} + ' €'"></span></p>
     <section>
         <h2>Zahlung</h2>
+        <!-- Der gespeicherte Zahlungsstatus entscheidet, welche Meldung erscheint. -->
         <div th:switch="${confirmation.payment}">
             <p th:case="'dummy_paid'"><strong>Zahlung erfolgreich</strong> (Simulation).</p>
             <p th:case="'stripe_paid'"><strong>Zahlung erfolgreich</strong> (Stripe-Sandbox).</p>

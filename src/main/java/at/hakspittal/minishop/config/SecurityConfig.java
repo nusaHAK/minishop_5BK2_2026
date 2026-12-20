@@ -74,9 +74,11 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true));
 
+        // Das Profil github stellt die Zugangsdaten bereit. Spring übernimmt den Rückruf von GitHub.
         if (registrations.getIfAvailable() != null) {
             http.oauth2Login(oauth -> oauth
                     .loginPage("/login")
+                    // Unser Service ordnet das geladene GitHub-Profil einem MiniShop-Konto zu.
                     .userInfoEndpoint(info -> info.userService(githubUserService))
                     .successHandler(authenticationSuccessHandler())
                     .failureUrl("/login?oauthError"));

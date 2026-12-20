@@ -32,6 +32,7 @@ public class AuthController {
     @GetMapping("/login")
     public String showLogin(Model model) {
         ClientRegistrationRepository clients = registrations.getIfAvailable();
+        // Thymeleaf zeigt den GitHub-Button, sobald der GitHub-Client eingerichtet ist.
         model.addAttribute("githubEnabled", clients != null && clients.findByRegistrationId("github") != null);
         return "auth/login";
     }
