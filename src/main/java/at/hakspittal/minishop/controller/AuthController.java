@@ -29,11 +29,15 @@ public class AuthController {
         this.registrations = registrations;
     }
 
-    @GetMapping("/login")
-    public String showLogin(Model model) {
+    // Beide Ansichten verwenden denselben GitHub-Client, auch wenn das Formular Fehler enthält.
+    @ModelAttribute("githubEnabled")
+    public boolean isGithubEnabled() {
         ClientRegistrationRepository clients = registrations.getIfAvailable();
-        // Thymeleaf zeigt den GitHub-Button, sobald der GitHub-Client eingerichtet ist.
-        model.addAttribute("githubEnabled", clients != null && clients.findByRegistrationId("github") != null);
+        return clients != null && clients.findByRegistrationId("github") != null;
+    }
+
+    @GetMapping("/login")
+    public String showLogin() {
         return "auth/login";
     }
 

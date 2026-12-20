@@ -92,6 +92,12 @@ class ExternalServicesIntegrationTest {
     void githubCallbackCreatesOneCustomerAndRecognizesTheSameIdAfterRename() throws Exception {
         mvc.perform(get("/login"))
                 .andExpect(content().string(containsString("href=\"/oauth2/authorization/github\"")));
+        mvc.perform(get("/register"))
+                .andExpect(content().string(containsString("href=\"/oauth2/authorization/github\"")))
+                .andExpect(content().string(containsString("Mit GitHub registrieren")));
+        mvc.perform(post("/register").with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mit GitHub registrieren")));
         MockHttpSession first = githubSignIn();
         mvc.perform(get("/order/history").session(first)).andExpect(status().isOk());
         mvc.perform(get("/admin/orders").session(first)).andExpect(status().isForbidden());

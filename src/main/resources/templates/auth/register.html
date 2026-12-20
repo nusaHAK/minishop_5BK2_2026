@@ -38,6 +38,7 @@
         <div class="fehler" th:if="${#fields.hasErrors('passwordRepeat')}" th:errors="*{passwordRepeat}"></div>
         <button type="submit">Konto erstellen</button>
     </form>
+    <div th:replace="~{auth/github_button :: githubButton('Mit GitHub registrieren')}"></div>
     <p>Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
 </main>
 </body>
