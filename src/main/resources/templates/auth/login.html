@@ -21,6 +21,8 @@
         <input id="password" type="password" name="password" autocomplete="current-password" required maxlength="128">
         <button type="submit">Anmelden</button>
     </form>
+    <p class="fehler" th:if="${param.oauthError}">Die Anmeldung mit GitHub konnte nicht abgeschlossen werden.</p>
+    <p th:if="${githubEnabled}"><a class="aktion" th:href="@{/oauth2/authorization/github}">Mit GitHub anmelden</a></p>
     <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
 </main>
 </body>

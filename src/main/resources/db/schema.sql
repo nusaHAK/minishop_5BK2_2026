@@ -63,3 +63,18 @@ CREATE TABLE IF NOT EXISTS user_product (
     CONSTRAINT fk_user_product_products FOREIGN KEY (productId) REFERENCES products (id)
         ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Verknüpft die dauerhafte GitHub-ID mit einem separaten MiniShop-Kunden.
+CREATE TABLE IF NOT EXISTS github_accounts (
+    githubId BIGINT PRIMARY KEY,
+    userId INT NOT NULL UNIQUE,
+    CONSTRAINT fk_github_accounts_users FOREIGN KEY (userId) REFERENCES users (id)
+) ENGINE=InnoDB;
+
+-- Pro Bestellung wird die zuletzt erzeugte Stripe-Checkout-Session gespeichert.
+CREATE TABLE IF NOT EXISTS stripe_checkouts (
+    orderId INT PRIMARY KEY,
+    sessionId VARCHAR(255) NOT NULL UNIQUE,
+    CONSTRAINT fk_stripe_checkouts_orders FOREIGN KEY (orderId) REFERENCES orders (orderId)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;

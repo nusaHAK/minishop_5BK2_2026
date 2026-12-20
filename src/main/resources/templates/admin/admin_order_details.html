@@ -17,6 +17,8 @@
         <span th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></span>
     </p>
 
+    <p>Zahlungsstatus <span th:text="${order.payment}"></span></p>
+
     <!-- Lieferadresse -->
     <h2>Lieferadresse</h2>
     <p th:text="${order.recipientName}"></p>

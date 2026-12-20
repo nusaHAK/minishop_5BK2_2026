@@ -104,6 +104,11 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
+    public List<Order> getCustomerOrders(Integer customerId) {
+        return orderRepository.findAllByCustomer_IdOrderByOrderDateDescOrderIdDesc(customerId);
+    }
+
+    @Transactional(readOnly = true)
     public List<Order> getAllOrders() {
         return orderRepository.findAllByOrderByOrderDateDescOrderIdDesc();
     }
@@ -132,6 +137,6 @@ public class OrderService {
                 + ", " + address.getZipCode() + " " + address.getCity()
                 + ", " + address.getCountry();
         return new OrderConfirmationView(order.getOrderId(), order.getOrderDate(),
-                address.getRecipientName(), formattedAddress, items, total.toPlainString());
+                address.getRecipientName(), formattedAddress, items, total.toPlainString(), order.getPayment());
     }
 }

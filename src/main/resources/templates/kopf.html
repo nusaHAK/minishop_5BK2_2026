@@ -4,6 +4,7 @@
         <th:block th:if="${bereich == 'kunde'}">
             <a th:href="@{/shop}">Shop</a>
             <a th:href="@{/cart}">Warenkorb</a>
+            <a th:href="@{/order/history}">Meine Bestellungen</a>
         </th:block>
         <th:block th:if="${bereich == 'admin'}">
             <a th:href="@{/admin/orders}">Bestellungen</a>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meine Bestellungen</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{kopf :: kopf('kunde')}"></header>
+<main>
+    <h1>Meine Bestellungen</h1>
+    <p th:if="${#lists.isEmpty(orders)}">Du hast noch keine Bestellungen.</p>
+    <ul>
+        <li th:each="order : ${orders}">
+            <a th:href="@{/order/confirmation(orderId=${order.orderId})}"
+               th:text="'Bestellung #' + ${order.orderId}"></a>
+            <time th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></time>
+        </li>
+    </ul>
+</main>
+</body>
+</html>

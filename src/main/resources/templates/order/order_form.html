@@ -55,7 +55,7 @@
         <label for="country">Land</label>
         <input id="country" type="text" th:field="*{country}" required maxlength="100">
         <div class="fehler" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></div>
-        <button type="submit">Kostenpflichtig bestellen</button>
+        <button type="submit">Bestellung speichern</button>
     </form>
 </main>
 </body>

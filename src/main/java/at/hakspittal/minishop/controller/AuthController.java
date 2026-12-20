@@ -3,7 +3,9 @@ package at.hakspittal.minishop.controller;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,12 +22,17 @@ public class AuthController {
 
     private final UserService userService;
 
-    public AuthController(UserService userService) {
+    private final ObjectProvider<ClientRegistrationRepository> registrations;
+
+    public AuthController(UserService userService, ObjectProvider<ClientRegistrationRepository> registrations) {
         this.userService = userService;
+        this.registrations = registrations;
     }
 
     @GetMapping("/login")
-    public String showLogin() {
+    public String showLogin(Model model) {
+        ClientRegistrationRepository clients = registrations.getIfAvailable();
+        model.addAttribute("githubEnabled", clients != null && clients.findByRegistrationId("github") != null);
         return "auth/login";
     }
 

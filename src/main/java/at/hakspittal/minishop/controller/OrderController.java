@@ -24,6 +24,7 @@ import at.hakspittal.minishop.repository.UserRepository;
 import at.hakspittal.minishop.service.CartService;
 import at.hakspittal.minishop.service.OrderService;
 import at.hakspittal.minishop.service.PdfService;
+import at.hakspittal.minishop.service.PaymentService;
 import at.hakspittal.minishop.view.CartItemView;
 import at.hakspittal.minishop.view.OrderConfirmationView;
 import jakarta.servlet.http.HttpSession;
@@ -37,13 +38,15 @@ public class OrderController {
     private final CartService cartService;
     private final OrderService orderService;
     private final PdfService pdfService;
+    private final PaymentService paymentService;
 
     public OrderController(UserRepository userRepository, CartService cartService, OrderService orderService,
-            PdfService pdfService) {
+            PdfService pdfService, PaymentService paymentService) {
         this.userRepository = userRepository;
         this.cartService = cartService;
         this.orderService = orderService;
         this.pdfService = pdfService;
+        this.paymentService = paymentService;
     }
 
     // Erstellt das Bestellformular und trägt den Namen des angemeldeten Kunden vorab ein.
@@ -88,7 +91,14 @@ public class OrderController {
         User customer = getCustomer(principal);
         OrderConfirmationView confirmation = orderService.getConfirmation(orderId, customer.getId());
         model.addAttribute("confirmation", confirmation);
+        model.addAttribute("stripeEnabled", paymentService.isStripeEnabled());
         return "order/order_confirm";
+    }
+
+    @GetMapping("/history")
+    public String showOrders(Model model, Principal principal) {
+        model.addAttribute("orders", orderService.getCustomerOrders(getCustomer(principal).getId()));
+        return "order/order_history";
     }
 
     // Füllt das Formular mit Warenkorbpositionen und Gesamtsumme.

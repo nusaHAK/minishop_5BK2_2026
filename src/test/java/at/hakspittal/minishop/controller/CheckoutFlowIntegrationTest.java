@@ -133,6 +133,21 @@ class CheckoutFlowIntegrationTest {
                         .param("orderId", orderId))
                 .andExpect(status().isNotFound());
 
+        mockMvc.perform(post("/order/{id}/payment/dummy", orderId).session(session))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/order/{id}/payment/dummy", orderId)
+                        .with(user(otherUsername).roles("CUSTOMER")).with(csrf()))
+                .andExpect(status().isNotFound());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(post("/order/{id}/payment/dummy", orderId).session(session).with(csrf()))
+                    .andExpect(redirectedUrl(confirmationUrl));
+        }
+        mockMvc.perform(get(confirmationUrl).session(session))
+                .andExpect(content().string(containsString("Zahlung erfolgreich")))
+                .andExpect(content().string(containsString("(Simulation)")));
+        mockMvc.perform(get("/order/history").session(session))
+                .andExpect(content().string(containsString("Bestellung #" + orderId)));
+
         String invoice = "/order/" + orderId + "/invoice";
         String adminInvoice = "/admin/orders/" + orderId + "/invoice";
         mockMvc.perform(get(adminInvoice)).andExpect(status().is3xxRedirection());
