@@ -144,3 +144,9 @@ tfoot, .summe { font-weight: 700; }
     tfoot td:empty { display: none; }
 }
 
+
+button:disabled, button:disabled:hover {
+    background: #e2e8f0;
+    color: #475569;
+    cursor: default;
+}

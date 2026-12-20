@@ -23,7 +23,13 @@
     </form>
     <p class="fehler" th:if="${param.oauthError}">Die Anmeldung mit GitHub konnte nicht abgeschlossen werden.</p>
     <!-- Dieser Link startet den GitHub-Login über Spring Security. -->
-    <p th:if="${githubEnabled}"><a class="aktion" th:href="@{/oauth2/authorization/github}">Mit GitHub anmelden</a></p>
+    <p th:if="${githubEnabled}">
+        <a class="aktion" th:href="@{/oauth2/authorization/github}">Mit GitHub anmelden</a>
+    </p>
+    <div th:unless="${githubEnabled}">
+        <button type="button" disabled aria-describedby="github-setup">Mit GitHub anmelden</button>
+        <p id="github-setup">Der GitHub-Login muss für diese MiniShop-Instanz eingerichtet werden.</p>
+    </div>
     <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
 </main>
 </body>

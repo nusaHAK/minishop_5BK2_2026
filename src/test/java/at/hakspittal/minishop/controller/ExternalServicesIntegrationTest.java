@@ -90,7 +90,8 @@ class ExternalServicesIntegrationTest {
 
     @Test
     void githubCallbackCreatesOneCustomerAndRecognizesTheSameIdAfterRename() throws Exception {
-        mvc.perform(get("/login")).andExpect(content().string(containsString("Mit GitHub anmelden")));
+        mvc.perform(get("/login"))
+                .andExpect(content().string(containsString("href=\"/oauth2/authorization/github\"")));
         MockHttpSession first = githubSignIn();
         mvc.perform(get("/order/history").session(first)).andExpect(status().isOk());
         mvc.perform(get("/admin/orders").session(first)).andExpect(status().isForbidden());
@@ -121,6 +122,10 @@ class ExternalServicesIntegrationTest {
         Integer orderId = orders.placeOrder(customer.getId(), form, Map.of(product.getId(), 2));
         String endpoint = "/order/" + orderId + "/payment/stripe";
         reference = orderId.toString();
+
+        mvc.perform(get("/order/confirmation?orderId=" + orderId)
+                        .with(user(customer.getUsername()).roles("CUSTOMER")))
+                .andExpect(content().string(containsString("action=\"" + endpoint + "\"")));
 
         for (int attempt = 0; attempt < 2; attempt++) {
             mvc.perform(post(endpoint).with(user(customer.getUsername()).roles("CUSTOMER")).with(csrf()))

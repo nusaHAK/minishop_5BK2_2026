@@ -54,11 +54,17 @@
                 th:action="@{/order/{id}/payment/dummy(id=${confirmation.orderId})}" method="post">
             <button type="submit">Zahlung simulieren</button>
         </form>
-        <form th:if="${stripeEnabled and (confirmation.payment == 'pending'
-                or confirmation.payment == 'stripe_pending' or confirmation.payment == 'stripe_failed')}"
-                th:action="@{/order/{id}/payment/stripe(id=${confirmation.orderId})}" method="post">
-            <button type="submit">Mit Stripe testen</button>
-        </form>
+        <div th:if="${confirmation.payment == 'pending' or confirmation.payment == 'stripe_pending'
+                or confirmation.payment == 'stripe_failed'}">
+            <form th:if="${stripeEnabled}"
+                    th:action="@{/order/{id}/payment/stripe(id=${confirmation.orderId})}" method="post">
+                <button type="submit">Mit Stripe testen</button>
+            </form>
+            <div th:unless="${stripeEnabled}">
+                <button type="button" disabled aria-describedby="stripe-setup">Mit Stripe testen</button>
+                <p id="stripe-setup">Die Stripe-Sandbox und ihr Webhook müssen für diese MiniShop-Instanz eingerichtet werden.</p>
+            </div>
+        </div>
     </section>
     <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
     <form th:action="@{/order/{id}/invoice(id=${confirmation.orderId})}" method="get">

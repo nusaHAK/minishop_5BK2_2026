@@ -49,6 +49,9 @@ class CheckoutFlowIntegrationTest {
     @Test
     // Prüft den Ablauf von Registrierung und Produktauswahl bis zur Bestellbestätigung.
     void customerCanRegisterSelectProductsAndConfirmAnOrder() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(content().string(containsString("disabled aria-describedby=\"github-setup\"")));
+
         String username = "flow-" + UUID.randomUUID();
         String email = username + "@example.test";
         String password = "test-password-123";
@@ -111,6 +114,7 @@ class CheckoutFlowIntegrationTest {
                         .param("orderId", orderId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("order/order_confirm"))
+                .andExpect(content().string(containsString("disabled aria-describedby=\"stripe-setup\"")))
                 .andExpect(content().string(containsString("Test Customer")))
                 .andExpect(content().string(containsString("Test Street")));
 

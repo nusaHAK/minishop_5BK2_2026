@@ -64,6 +64,8 @@ vorhandene Tabelle `product` wird von der Anwendung nicht mehr verwendet.
 
 ### Stripe-Sandbox aktivieren
 
+Der lokale MiniShop lädt den Sandbox-Testschlüssel und das Signing Secret beim Start. Eine Stripe-Verbindung in ChatGPT stellt diese Werte dem Java-Prozess nicht bereit. Im Shop bleiben die externen Buttons sichtbar und sind ausführbar, sobald der jeweilige Dienst eingerichtet und die Anwendung neu gestartet wurde.
+
 1. Im Stripe-Dashboard eine separate Sandbox wählen. In der Run-Konfiguration `STRIPE_TEST_KEY` mit einem Sandbox-Schlüssel für Checkout Sessions setzen. Unterstützte Präfixe sind `rk_test_` und `sk_test_`.
 2. Mit derselben Sandbox die Stripe CLI autorisieren. Den lokalen Listener am Port deiner App starten.
 
