@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produktdetails</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{kopf :: kopf('kunde')}"></header>
+<main>
+    <h1 th:text="${product.name}"></h1>
+    <p th:if="${product.brand}">Marke <strong th:text="${product.brand}"></strong></p>
+    <p th:if="${product.madeIn}">Herkunft <strong th:text="${product.madeIn}"></strong></p>
+    <p class="summe" th:text="${product.price} + ' €'"></p>
+    <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+        <button type="submit">In den Warenkorb</button>
+    </form>
+    <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
+</main>
+</body>
+</html>

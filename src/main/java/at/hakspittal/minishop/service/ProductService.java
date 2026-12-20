@@ -2,7 +2,9 @@ package at.hakspittal.minishop.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import at.hakspittal.minishop.entity.Product;
 import at.hakspittal.minishop.repository.ProductRepository;
@@ -35,7 +37,7 @@ public class ProductService {
 
     //Ein Produkt anhand seiner ID aus der DB laden.
     public Product get(Integer id){
-        return product_repo.findById(id).orElseThrow();
+        return product_repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produkt nicht gefunden."));
     }
 
     //Ein Produkt anhand seiner ID aus der DB löschen.

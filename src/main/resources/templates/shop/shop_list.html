@@ -19,7 +19,7 @@
             </thead>
             <tbody>
                 <tr th:each="product : ${products}">
-                    <td data-label="Produkt" th:text="${product.name}"></td>
+                    <td data-label="Produkt"><a th:href="@{/shop/{id}(id=${product.id})}" th:text="${product.name}"></a></td>
                     <td data-label="Marke" th:text="${product.brand}"></td>
                     <td data-label="Einzelpreis" th:text="${product.price}"></td>
                     <td data-label="Aktion">

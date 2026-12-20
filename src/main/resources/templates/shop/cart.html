@@ -11,6 +11,7 @@
 <header th:replace="~{kopf :: kopf('kunde')}"></header>
 <main>
     <h1>Warenkorb</h1>
+    <p class="fehler" th:if="${error}" th:text="${error}"></p>
     <p><a th:href="@{/shop}">Weiter einkaufen</a></p>
     <p th:if="${#lists.isEmpty(cartItems)}">Der Warenkorb ist leer.</p>
     <div class="tabelle">

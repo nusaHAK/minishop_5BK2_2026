@@ -2,7 +2,10 @@ package at.hakspittal.minishop.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,10 +35,21 @@ public class ShopController {
         return "shop/shop_list";
     }
 
+    @GetMapping("/shop/{id}")
+    public String showProduct(@PathVariable Integer id, Model model) {
+        model.addAttribute("product", productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Produkt nicht gefunden.")));
+        return "shop/shop_detail";
+    }
+
     // Legt das Produkt in den Warenkorb und öffnet anschließend den Warenkorb.
     @PostMapping("/cart/add/{productId}")
-    public String addProduct(@PathVariable Integer productId, HttpSession session) {
-        cartService.addProduct(session, productId);
+    public String addProduct(@PathVariable Integer productId, HttpSession session, RedirectAttributes redirect) {
+        try {
+            cartService.addProduct(session, productId);
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        }
         return "redirect:/cart";
     }
 

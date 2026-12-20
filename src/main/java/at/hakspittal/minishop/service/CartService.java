@@ -2,6 +2,7 @@ package at.hakspittal.minishop.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -52,10 +53,12 @@ public class CartService {
     // Lädt Warenkorbprodukte aus der Datenbank und berechnet die Zeilensummen.
     public List<CartItemView> getItems(ShoppingCart cart) {
         List<CartItemView> items = new ArrayList<>();
-        for (Map.Entry<Integer, Integer> entry : cart.getQuantities().entrySet()) {
-            Product product = productRepository.findById(entry.getKey())
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Ein Produkt im Warenkorb ist nicht mehr verfügbar."));
+        for (Map.Entry<Integer, Integer> entry : new LinkedHashMap<>(cart.getQuantities()).entrySet()) {
+            Product product = productRepository.findById(entry.getKey()).orElse(null);
+            if (product == null) {
+                cart.remove(entry.getKey());
+                continue;
+            }
             BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(entry.getValue()));
             items.add(new CartItemView(product.getId(), product.getName(), product.getBrand(),
                     entry.getValue(), product.getPrice(), lineTotal));

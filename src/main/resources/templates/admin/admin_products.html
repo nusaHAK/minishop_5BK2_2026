@@ -13,6 +13,7 @@
 <main>
 
     <h1>Produktübersicht</h1>
+    <p class="fehler" th:if="${error}" th:text="${error}"></p>
     <a th:href="@{/admin/products/new}" class="aktion">Produkt hinzufügen</a><br>
     <div class="tabelle">
         <table class="produkte">
@@ -35,8 +36,9 @@
                 <td data-label="Preis" th:text="${product.price}"></td>
                 <td data-label="Aktionen"><a th:href="@{'/admin/products/edit/' + ${product.id}}">Bearbeiten</a>
                 <br>
-                <a th:href="@{'/admin/products/delete/' + ${product.id}}"
-                    onclick="return confirm('Wollen Sie wirklich diese Produkt löschen?');">Löschen</a></td>
+                <form th:action="@{/admin/products/delete/{id}(id=${product.id})}" method="post">
+                    <button type="submit">Löschen</button>
+                </form></td>
             </tr>
         </table>
     </div>

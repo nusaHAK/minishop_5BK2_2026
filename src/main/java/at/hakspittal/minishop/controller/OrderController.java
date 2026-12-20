@@ -61,7 +61,7 @@ public class OrderController {
     public String submitOrder(@Valid @ModelAttribute("checkoutForm") CheckoutForm form,
             BindingResult result, Model model, HttpSession session, Principal principal) {
         ShoppingCart cart = cartService.getCart(session);
-        if (cart.getQuantities().isEmpty()) {
+        if (cartService.getItems(cart).isEmpty()) {
             result.reject("cart.empty", "Der Warenkorb ist leer. Bitte zuerst Produkte auswählen.");
         }
         if (result.hasErrors()) {
@@ -70,7 +70,14 @@ public class OrderController {
         }
 
         User customer = getCustomer(principal);
-        Integer orderId = orderService.placeOrder(customer.getId(), form, cart.getQuantities());
+        Integer orderId;
+        try {
+            orderId = orderService.placeOrder(customer.getId(), form, cart.getQuantities());
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            result.reject("order.invalid", exception.getMessage());
+            addFormData(model, form, session);
+            return "order/order_form";
+        }
         cartService.clear(session);
         return "redirect:/order/confirmation?orderId=" + orderId;
     }
