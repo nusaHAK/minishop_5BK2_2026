@@ -2,7 +2,6 @@ package at.hakspittal.minishop.service;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.userinfo.DefaultOAuth2UserService;
@@ -51,12 +50,7 @@ public class GithubUserService extends DefaultOAuth2UserService {
     }
 
     private User createCustomer(Long githubId, String githubLogin) {
-        String username = "github-" + UUID.randomUUID();
-        // Platzhalter für das vorhandene Pflichtfeld. GitHub-E-Mail-Adressen werden nicht abgefragt.
-        String email = username + "@minishop.invalid";
-        // UserService speichert die Rolle CUSTOMER und hasht das zufällige Passwort.
-        User customer = userService.registerUser(githubLogin, "", null, username, email,
-                UUID.randomUUID().toString());
+        User customer = userService.registerExternalCustomer("github", githubLogin, "");
         // Die Tabelle github_accounts merkt sich, welche GitHub-ID zu welchem Kunden gehört.
         entityManager.persist(new GithubAccount(githubId, customer));
         return customer;

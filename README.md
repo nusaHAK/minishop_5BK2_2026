@@ -78,3 +78,12 @@ Der lokale MiniShop lädt den Sandbox-Testschlüssel und das Signing Secret beim
 5. Die Seite zeigt **Zahlung erfolgreich (Stripe-Sandbox)**, sobald der signierte Webhook bestätigt ist. Ein Abbruch lässt die Bestellung offen und der Checkout kann fortgesetzt werden. Live-Schlüssel werden beim Start abgelehnt.
 
 Die Umgebungsvariablen mit Secrets bleiben lokal. Für Tests ohne externe Konten reicht `./mvnw test`. Die Tests verwenden H2 und getrennte Testprofile.
+
+### Google-Anmeldung aktivieren
+
+Der MiniShop zeigt für GitHub und Google eine Kontoauswahl an. Bei einer bestehenden Sitzung könnt ihr dort das Konto auswählen. Der erste Login über einen Anbieter legt ein lokales Kundenkonto an.
+
+1. In der Google Cloud Console unter **Google Auth Platform** ein Testprojekt mit OAuth-Zustimmungsbildschirm anlegen und einen OAuth-Client vom Typ **Webanwendung** erstellen.
+2. Als autorisierte Weiterleitungs-URI `http://localhost:8081/login/oauth2/code/google` eintragen. Im Testmodus bei Bedarf das Demo-Konto in die Testnutzerliste aufnehmen.
+3. `GOOGLE_CLIENT_ID` und `GOOGLE_CLIENT_SECRET` in der lokalen Startkonfiguration setzen und das Profil `google` aktivieren. Für beide Anbieter lautet der Wert von `SPRING_PROFILES_ACTIVE` beispielsweise `github,google`.
+4. Den Shop neu starten. **Mit Google anmelden** und **Mit Google registrieren** starten denselben OpenID-Connect-Ablauf.

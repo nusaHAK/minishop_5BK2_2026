@@ -2,16 +2,20 @@
 :root {
     --petrol: #164c5b;
     --aktion: #17677a;
-    --hell: #e2eff1;
+    --hell: #e8f2f3;
+    --flaeche: #fff;
+    --linie: #cfdee1;
+    --gedaempft: #4a636a;
+    --radius: 14px;
     --fehler: #b42318;
 }
 
 * { box-sizing: border-box; }
 body {
     margin: 0;
-    background: #f5f8f9;
+    background: #f2f7f7;
     color: #24343a;
-    font: 1rem/1.5 "Segoe UI", sans-serif;
+    font: 1rem/1.55 system-ui, sans-serif;
 }
 main, nav {
     width: min(1100px, 92%);
@@ -19,7 +23,7 @@ main, nav {
 }
 main { padding: clamp(24px, 5vw, 56px) 0 64px; }
 
-header { background: white; border-bottom: 1px solid #cfdee1; }
+header { background: var(--flaeche); border-bottom: 1px solid var(--linie); }
 nav {
     display: flex;
     align-items: center;
@@ -58,16 +62,19 @@ a:hover { color: var(--petrol); text-decoration: underline; }
 label { display: block; margin: 16px 0 5px; font-weight: 600; }
 input, button, .aktion {
     font: inherit;
-    border-radius: 6px;
+    border-radius: 8px;
     min-height: 44px;
     padding: 9px 16px;
 }
 input {
     width: 100%;
     max-width: 460px;
-    border: 1px solid #738e94;
+    border: 1px solid #829ba0;
+    background: var(--flaeche);
+    color: inherit;
     caret-color: var(--petrol);
 }
+input:focus { border-color: var(--aktion); }
 input:read-only { background: var(--hell); }
 button, .aktion {
     display: inline-block;
@@ -87,7 +94,12 @@ td button.danger:hover { background: var(--fehler); color: white; }
 .fehler { margin-top: 4px; }
 
 /* Breite Tabellen bleiben innerhalb des Inhaltsbereichs */
-.tabelle { overflow-x: auto; margin: 20px 0; }
+.tabelle {
+    overflow-x: auto;
+    margin: 20px 0;
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+}
 table {
     border-collapse: collapse;
     width: 100%;
@@ -114,6 +126,63 @@ tfoot, .summe { font-weight: 700; }
 .start .aktion { margin: 0; }
 .start button { background: white; color: var(--petrol); border: 1px solid; }
 .start button:hover { background: var(--hell); }
+/* Gemeinsame Gestaltung für Login und Registrierung */
+.konto {
+    max-width: 520px;
+    margin: clamp(24px, 6vw, 64px) auto;
+    padding: clamp(18px, 5vw, 36px);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    box-shadow: 0 12px 30px #164c5b10;
+}
+.konto h1 { margin-bottom: 18px; }
+.konto input { max-width: none; }
+.konto form > button { width: 100%; }
+.konto-wechsel { margin-top: 20px; text-align: center; }
+.anbieter-trenner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--gedaempft);
+    font-size: .875rem;
+    margin: 20px 0 12px;
+    text-align: center;
+}
+.anbieter-trenner::before, .anbieter-trenner::after {
+    content: "";
+    flex: 1 1 20px;
+    height: 1px;
+    background: var(--linie);
+}
+.anbieter-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 10px;
+}
+.anbieter-buttons .aktion, .anbieter-buttons button {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    text-align: center;
+}
+.aktion-sekundaer {
+    background: var(--flaeche);
+    color: var(--petrol);
+    border: 1px solid #829ba0;
+}
+.aktion-sekundaer:hover { background: var(--hell); color: var(--petrol); }
+.anbieter-hinweis { color: var(--gedaempft); font-size: .875rem; }
+.zahlung {
+    margin: 24px 0;
+    padding: clamp(14px, 4vw, 24px);
+    background: var(--flaeche);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+}
+.zahlung h2 { margin: 0 0 12px; }
+.zahlung form { margin-top: 10px; }
+
 @media (max-width: 700px) {
     nav { gap: 8px 14px; }
     nav .marke { flex-basis: 100%; }

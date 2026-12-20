@@ -1,0 +1,16 @@
+<!-- Beide Anbieter starten bei Spring Security. Die erste Anmeldung legt das Kundenkonto an. -->
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="socialButtons(action)" class="anbieter">
+    <p class="anbieter-trenner">Oder mit einem bestehenden Konto</p>
+    <div class="anbieter-buttons">
+        <a th:if="${githubEnabled}" class="aktion aktion-sekundaer" th:href="@{/oauth2/authorization/github}"
+                th:text="'Mit GitHub ' + ${action}">Mit GitHub</a>
+        <button th:unless="${githubEnabled}" type="button" disabled aria-describedby="github-setup"
+                th:text="'Mit GitHub ' + ${action}">Mit GitHub</button>
+        <a th:if="${googleEnabled}" class="aktion aktion-sekundaer" th:href="@{/oauth2/authorization/google}"
+                th:text="'Mit Google ' + ${action}">Mit Google</a>
+        <button th:unless="${googleEnabled}" type="button" disabled aria-describedby="google-setup"
+                th:text="'Mit Google ' + ${action}">Mit Google</button>
+    </div>
+    <p th:unless="${githubEnabled}" id="github-setup" class="anbieter-hinweis">Der GitHub-Login muss für diese MiniShop-Instanz eingerichtet werden.</p>
+    <p th:unless="${googleEnabled}" id="google-setup" class="anbieter-hinweis">Der Google-Login muss für diese MiniShop-Instanz eingerichtet werden.</p>
+</div>

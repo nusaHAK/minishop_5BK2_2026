@@ -78,3 +78,10 @@ CREATE TABLE IF NOT EXISTS stripe_checkouts (
     CONSTRAINT fk_stripe_checkouts_orders FOREIGN KEY (orderId) REFERENCES orders (orderId)
         ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Google-Identitäten werden über den vom Anbieter bestätigten Subject-Wert zugeordnet.
+CREATE TABLE IF NOT EXISTS google_accounts (
+    googleSubject VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    userId INT NOT NULL UNIQUE,
+    CONSTRAINT fk_google_accounts_users FOREIGN KEY (userId) REFERENCES users (id)
+) ENGINE=InnoDB;

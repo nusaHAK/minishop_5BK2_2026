@@ -32,8 +32,17 @@ public class AuthController {
     // Beide Ansichten verwenden denselben GitHub-Client, auch wenn das Formular Fehler enthält.
     @ModelAttribute("githubEnabled")
     public boolean isGithubEnabled() {
+        return isProviderEnabled("github");
+    }
+
+    @ModelAttribute("googleEnabled")
+    public boolean isGoogleEnabled() {
+        return isProviderEnabled("google");
+    }
+
+    private boolean isProviderEnabled(String registrationId) {
         ClientRegistrationRepository clients = registrations.getIfAvailable();
-        return clients != null && clients.findByRegistrationId("github") != null;
+        return clients != null && clients.findByRegistrationId(registrationId) != null;
     }
 
     @GetMapping("/login")

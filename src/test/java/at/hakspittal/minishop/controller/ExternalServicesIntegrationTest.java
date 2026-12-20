@@ -168,8 +168,10 @@ class ExternalServicesIntegrationTest {
     private MockHttpSession githubSignIn() throws Exception {
         var request = mvc.perform(get("/oauth2/authorization/github")).andExpect(status().is3xxRedirection())
                 .andReturn();
-        String state = UriComponentsBuilder.fromUriString(request.getResponse().getRedirectedUrl())
-                .build().getQueryParams().getFirst("state");
+        var parameters = UriComponentsBuilder.fromUriString(request.getResponse().getRedirectedUrl())
+                .build().getQueryParams();
+        assertEquals("select_account", parameters.getFirst("prompt"));
+        String state = parameters.getFirst("state");
         MockHttpSession session = (MockHttpSession) request.getRequest().getSession(false);
         var callback = mvc.perform(get("/login/oauth2/code/github").session(session)
                         .param("code", "test-code").param("state", java.net.URLDecoder.decode(state, StandardCharsets.UTF_8)))

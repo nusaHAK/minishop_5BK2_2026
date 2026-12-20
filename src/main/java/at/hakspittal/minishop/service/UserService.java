@@ -1,6 +1,7 @@
 package at.hakspittal.minishop.service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,13 @@ public class UserService {
         user.setRole(Role.CUSTOMER);
         // Erst hier wird der Benutzer tatsächlich in der Datenbank gespeichert.
         return userRepository.save(user);
+    }
+
+    // Externe Konten bekommen einen lokalen Benutzernamen für Bestellungen und die Rolle CUSTOMER.
+    public User registerExternalCustomer(String provider, String firstname, String lastname) {
+        String username = provider + "-" + UUID.randomUUID();
+        return registerUser(firstname, lastname, null, username, username + "@minishop.invalid",
+                UUID.randomUUID().toString());
     }
 
     // Diese Hilfsmethoden leiten einfache Abfragen an das Repository weiter.

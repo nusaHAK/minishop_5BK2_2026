@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{kopf :: kopf('gast')}"></header>
-<main class="schmal">
+<main class="schmal konto">
     <h1>Anmelden</h1>
     <p class="fehler" th:if="${param.error}">Benutzername, E-Mail-Adresse oder Passwort ist falsch.</p>
     <p th:if="${param.registered}">Registrierung erfolgreich. Bitte anmelden.</p>
@@ -21,9 +21,9 @@
         <input id="password" type="password" name="password" autocomplete="current-password" required maxlength="128">
         <button type="submit">Anmelden</button>
     </form>
-    <p class="fehler" th:if="${param.oauthError}">Die Anmeldung mit GitHub konnte nicht abgeschlossen werden.</p>
-    <div th:replace="~{auth/github_button :: githubButton('Mit GitHub anmelden')}"></div>
-    <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
+    <p class="fehler" th:if="${param.oauthError}">Die Anmeldung beim externen Anbieter konnte nicht abgeschlossen werden.</p>
+    <div th:replace="~{auth/social_buttons :: socialButtons('anmelden')}"></div>
+    <p class="konto-wechsel">Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
 </main>
 </body>
 </html>

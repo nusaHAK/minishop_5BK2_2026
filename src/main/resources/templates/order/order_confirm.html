@@ -34,7 +34,7 @@
         </table>
     </div>
     <p class="summe">Gesamtbetrag <span th:text="${confirmation.total} + ' €'"></span></p>
-    <section>
+    <section class="zahlung">
         <h2>Zahlung</h2>
         <!-- Der gespeicherte Zahlungsstatus entscheidet, welche Meldung erscheint. -->
         <div th:switch="${confirmation.payment}">

@@ -9,7 +9,7 @@
 </head>
 <body>
 <header th:replace="~{kopf :: kopf('gast')}"></header>
-<main class="schmal">
+<main class="schmal konto">
     <h1>Kundenkonto erstellen</h1>
     <form th:action="@{/register}" th:object="${registrationForm}" method="post">
         <div class="fehler" th:if="${#fields.hasGlobalErrors()}">
@@ -38,8 +38,8 @@
         <div class="fehler" th:if="${#fields.hasErrors('passwordRepeat')}" th:errors="*{passwordRepeat}"></div>
         <button type="submit">Konto erstellen</button>
     </form>
-    <div th:replace="~{auth/github_button :: githubButton('Mit GitHub registrieren')}"></div>
-    <p>Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
+    <div th:replace="~{auth/social_buttons :: socialButtons('registrieren')}"></div>
+    <p class="konto-wechsel">Schon registriert? <a th:href="@{/login}">Anmelden</a></p>
 </main>
 </body>
 </html>

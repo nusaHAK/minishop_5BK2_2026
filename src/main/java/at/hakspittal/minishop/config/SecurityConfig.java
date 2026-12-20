@@ -9,10 +9,12 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.client.web.DefaultOAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import at.hakspittal.minishop.service.GithubUserService;
+import at.hakspittal.minishop.service.GoogleUserService;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 
@@ -41,7 +43,8 @@ public class SecurityConfig {
     // Baut die zentrale Spring-Security-Regelkette für alle HTTP-Anfragen.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-            ObjectProvider<ClientRegistrationRepository> registrations, GithubUserService githubUserService)
+            ObjectProvider<ClientRegistrationRepository> registrations, GithubUserService githubUserService,
+            GoogleUserService googleUserService)
             throws Exception {
         http
             // Stripe hat keine Browser-Session. Nur dieses POST-Ziel verwendet die Stripe-Signatur.
@@ -74,12 +77,19 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true));
 
-        // Das Profil github stellt die Zugangsdaten bereit. Spring übernimmt den Rückruf von GitHub.
-        if (registrations.getIfAvailable() != null) {
+        // Die Profile github und google können unabhängig voneinander aktiviert werden.
+        ClientRegistrationRepository clients = registrations.getIfAvailable();
+        if (clients != null) {
+            DefaultOAuth2AuthorizationRequestResolver resolver =
+                    new DefaultOAuth2AuthorizationRequestResolver(clients, "/oauth2/authorization");
+            // GitHub und Google zeigen auch bei bestehender Anmeldung ihre Kontoauswahl.
+            resolver.setAuthorizationRequestCustomizer(request ->
+                    request.additionalParameters(parameters -> parameters.put("prompt", "select_account")));
+
             http.oauth2Login(oauth -> oauth
                     .loginPage("/login")
-                    // Unser Service ordnet das geladene GitHub-Profil einem MiniShop-Konto zu.
-                    .userInfoEndpoint(info -> info.userService(githubUserService))
+                    .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(resolver))
+                    .userInfoEndpoint(info -> info.userService(githubUserService).oidcUserService(googleUserService))
                     .successHandler(authenticationSuccessHandler())
                     .failureUrl("/login?oauthError"));
         }
