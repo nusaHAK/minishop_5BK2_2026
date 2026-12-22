@@ -2,6 +2,8 @@ package at.hakspittal.minishop.controller;
 
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import at.hakspittal.minishop.entity.Product;
 import at.hakspittal.minishop.service.ProductService;
 import jakarta.validation.Valid;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 
@@ -79,9 +83,13 @@ public class AdminProductController {
     }
     
     // Löscht ein Produkt anhand seiner ID.
-    @GetMapping("/delete/{id}")
-    public String deleteProductForm(@PathVariable Integer id) {
-        productService.delete(id);
+    @PostMapping("/delete/{id}")
+    public String deleteProductForm(@PathVariable Integer id, RedirectAttributes redirect) {
+        try {
+            productService.delete(id);
+        } catch (DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "Das Produkt ist Teil einer Bestellung und kann nicht gelöscht werden.");
+        }
 
         return "redirect:/admin/products";
     }

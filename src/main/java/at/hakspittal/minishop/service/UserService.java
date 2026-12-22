@@ -1,6 +1,7 @@
 package at.hakspittal.minishop.service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -58,13 +59,20 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    // Externe Konten bekommen einen lokalen Benutzernamen für Bestellungen und die Rolle CUSTOMER.
+    public User registerExternalCustomer(String provider, String firstname, String lastname) {
+        String username = provider + "-" + UUID.randomUUID();
+        return registerUser(firstname, lastname, null, username, username + "@minishop.invalid",
+                UUID.randomUUID().toString());
+    }
+
     // Diese Hilfsmethoden leiten einfache Abfragen an das Repository weiter.
     public boolean existsByUsername(String username) {
         return userRepository.existsByUsername(username);
     }
 
     public boolean existsByEmail(String email) {
-        return userRepository.existsByEmail(email);
+        return userRepository.existsByEmailIgnoreCase(email);
     }
 
     public Optional<User> findByUsername(String username) {
@@ -72,7 +80,9 @@ public class UserService {
     }
 
     public Optional<User> findByUsernameOrEmail(String identifier) {
-        return userRepository.findByUsernameOrEmail(identifier, identifier);
+        return identifier.contains("@")
+                ? userRepository.findByEmailIgnoreCase(identifier)
+                : userRepository.findByUsername(identifier);
     }
 
     // Wird typischerweise beim Einrichten der Anwendung aufgerufen.

@@ -5,29 +5,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bestellung bestätigt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <h1>Vielen Dank für deine Bestellung</h1>
+<header th:replace="~{kopf :: kopf('kunde')}"></header>
+<main>
+    <h1>Bestellung gespeichert</h1>
+    <p class="fehler" th:if="${paymentError}" th:text="${paymentError}"></p>
     <p>Bestellnummer: <span th:text="${confirmation.orderId}"></span></p>
     <p>Bestelldatum: <span th:text="${confirmation.orderDate}"></span></p>
     <h2>Lieferung an</h2>
     <p th:text="${confirmation.recipientName}"></p>
     <p th:text="${confirmation.address}"></p>
     <h2>Bestellte Produkte</h2>
-    <table>
-        <thead>
-            <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
-        </thead>
-        <tbody>
-            <tr th:each="item : ${confirmation.items}">
-                <td th:text="${item.name}"></td>
-                <td th:text="${item.quantity}"></td>
-                <td th:text="${item.unitPrice}"></td>
-                <td th:text="${item.lineTotal}"></td>
-            </tr>
-        </tbody>
-    </table>
-    <p>Gesamtbetrag: <span th:text="${confirmation.total}"></span></p>
+    <div class="tabelle">
+        <table class="positionen">
+            <thead>
+                <tr><th>Produkt</th><th>Anzahl</th><th>Preis bei Bestellung</th><th>Summe</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${confirmation.items}">
+                    <td data-label="Produkt" th:text="${item.name}"></td>
+                    <td data-label="Anzahl" th:text="${item.quantity}"></td>
+                    <td data-label="Preis bei Bestellung" th:text="${item.unitPrice}"></td>
+                    <td data-label="Summe" th:text="${item.lineTotal}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="summe">Gesamtbetrag <span th:text="${confirmation.total} + ' €'"></span></p>
+    <section class="zahlung">
+        <h2>Zahlung</h2>
+        <!-- Der gespeicherte Zahlungsstatus entscheidet, welche Meldung erscheint. -->
+        <div th:switch="${confirmation.payment}">
+            <p th:case="'dummy_paid'"><strong>Zahlung erfolgreich</strong> (Simulation).</p>
+            <p th:case="'stripe_paid'"><strong>Zahlung erfolgreich</strong> (Stripe-Sandbox).</p>
+            <p th:case="'stripe_pending'">
+                Stripe-Zahlung offen. Nach der Zahlung kann die Bestätigung kurz dauern.
+                <a th:href="@{/order/confirmation(orderId=${confirmation.orderId})}">Status aktualisieren</a>
+            </p>
+            <p th:case="'stripe_failed'">Stripe-Zahlung fehlgeschlagen. Du kannst einen neuen Versuch starten.</p>
+            <p th:case="*">Die Zahlung ist offen.</p>
+        </div>
+        <p th:if="${param.stripe != null and param.stripe[0] == 'cancelled' and confirmation.payment == 'stripe_pending'}">
+            Du bist vom Stripe-Checkout zurückgekehrt. Du kannst die Testzahlung fortsetzen.
+        </p>
+        <form th:if="${confirmation.payment == 'pending'}"
+                th:action="@{/order/{id}/payment/dummy(id=${confirmation.orderId})}" method="post">
+            <button type="submit">Zahlung simulieren</button>
+        </form>
+        <div th:if="${confirmation.payment == 'pending' or confirmation.payment == 'stripe_pending'
+                or confirmation.payment == 'stripe_failed'}">
+            <form th:if="${stripeEnabled}"
+                    th:action="@{/order/{id}/payment/stripe(id=${confirmation.orderId})}" method="post">
+                <button type="submit">Mit Stripe testen</button>
+            </form>
+            <div th:unless="${stripeEnabled}">
+                <button type="button" disabled aria-describedby="stripe-setup">Mit Stripe testen</button>
+                <p id="stripe-setup">Die Stripe-Sandbox und ihr Webhook müssen für diese MiniShop-Instanz eingerichtet werden.</p>
+            </div>
+        </div>
+    </section>
     <p><a th:href="@{/shop}">Zurück zum Shop</a></p>
+    <form th:action="@{/order/{id}/invoice(id=${confirmation.orderId})}" method="get">
+        <button type="submit">Rechnung herunterladen</button>
+    </form>
+</main>
 </body>
 </html>

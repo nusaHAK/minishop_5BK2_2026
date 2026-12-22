@@ -1,10 +1,221 @@
-/* Gemeinsames MiniShop-Stylesheet */
-body {
-    max-width: 900px;
-    margin: 40px auto;
-    font-family: Arial, sans-serif;
+/* Farben der MiniShop-Rechnung */
+:root {
+    --petrol: #164c5b;
+    --aktion: #17677a;
+    --hell: #e8f2f3;
+    --flaeche: #fff;
+    --linie: #cfdee1;
+    --gedaempft: #4a636a;
+    --radius: 14px;
+    --fehler: #b42318;
 }
 
-input, button {
-    padding: 8px;
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: #f2f7f7;
+    color: #24343a;
+    font: 1rem/1.55 system-ui, sans-serif;
+}
+main, nav {
+    width: min(1100px, 92%);
+    margin: auto;
+}
+main { padding: clamp(24px, 5vw, 56px) 0 64px; }
+
+header { background: var(--flaeche); border-bottom: 1px solid var(--linie); }
+nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 14px 0;
+}
+nav a { text-decoration: none; }
+.marke {
+    margin-right: auto;
+    font-size: 1.55rem;
+    font-weight: 750;
+    letter-spacing: -.035em;
+    color: var(--petrol);
+}
+.marke::before {
+    content: "";
+    display: inline-block;
+    width: 23px;
+    height: 24px;
+    margin-right: 8px;
+    vertical-align: -2px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2317677a' d='M3 7h18l1 16H2z'/%3E%3Cpath d='M8 10V6a4 4 0 018 0v4' fill='none' stroke='%23164c5b' stroke-width='2'/%3E%3Cpath d='M8 10q4 8 8 0' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+h1, h2, h3 { color: var(--petrol); line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0 0 24px; font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.025em; }
+h2 { margin: 32px 0 12px; font-size: 1.3rem; }
+p { margin: 8px 0; overflow-wrap: anywhere; }
+a { color: var(--aktion); font-weight: 600; text-underline-offset: .2em; }
+a:hover { color: var(--petrol); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--aktion); outline-offset: 3px; }
+::selection { color: white; background: var(--petrol); }
+
+/* Formulare */
+.schmal { max-width: 460px; }
+label { display: block; margin: 16px 0 5px; font-weight: 600; }
+input, button, .aktion {
+    font: inherit;
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 9px 16px;
+}
+input {
+    width: 100%;
+    max-width: 460px;
+    border: 1px solid #829ba0;
+    background: var(--flaeche);
+    color: inherit;
+    caret-color: var(--petrol);
+}
+input:focus { border-color: var(--aktion); }
+input:read-only { background: var(--hell); }
+button, .aktion {
+    display: inline-block;
+    cursor: pointer;
+    background: var(--aktion);
+    color: white;
+    font-weight: 600;
+    text-decoration: none;
+    border: 0;
+}
+button:hover, .aktion:hover { color: white; background: var(--petrol); text-decoration: none; }
+main > form > button, .aktion { margin: 20px 0 8px; }
+nav button, td button.danger { background: transparent; border: 1px solid currentColor; color: var(--aktion); }
+nav button:hover { background: var(--hell); }
+.fehler, td button.danger, a[onclick] { color: var(--fehler); }
+td button.danger:hover { background: var(--fehler); color: white; }
+.fehler { margin-top: 4px; }
+
+/* Breite Tabellen bleiben innerhalb des Inhaltsbereichs */
+.tabelle {
+    overflow-x: auto;
+    margin: 20px 0;
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: white;
+    font-variant-numeric: tabular-nums;
+}
+th, td {
+    text-align: left;
+    padding: 13px 16px;
+    border-bottom: 1px solid #d5e2e4;
+}
+th, tfoot { color: var(--petrol); background: var(--hell); }
+tbody tr:hover { background: #f0f7f8; }
+.positionen tr > :nth-child(n+2), .katalog tr > :nth-child(n+3),
+.produkte tr > :nth-child(n+5), tr > :last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+tfoot, .summe { font-weight: 700; }
+.summe { text-align: right; color: var(--petrol); font-size: 1.2rem; }
+.produkte br { display: none; }
+.produkte a + a { margin-left: 12px; }
+.start { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.start .aktion { margin: 0; }
+.start button { background: white; color: var(--petrol); border: 1px solid; }
+.start button:hover { background: var(--hell); }
+/* Gemeinsame Gestaltung für Login und Registrierung */
+.konto {
+    max-width: 520px;
+    margin: clamp(24px, 6vw, 64px) auto;
+    padding: clamp(18px, 5vw, 36px);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    box-shadow: 0 12px 30px #164c5b10;
+}
+.konto h1 { margin-bottom: 18px; }
+.konto input { max-width: none; }
+.konto form > button { width: 100%; }
+.konto-wechsel { margin-top: 20px; text-align: center; }
+.anbieter-trenner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--gedaempft);
+    font-size: .875rem;
+    margin: 20px 0 12px;
+    text-align: center;
+}
+.anbieter-trenner::before, .anbieter-trenner::after {
+    content: "";
+    flex: 1 1 20px;
+    height: 1px;
+    background: var(--linie);
+}
+.anbieter-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    gap: 10px;
+}
+.anbieter-buttons .aktion, .anbieter-buttons button {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    text-align: center;
+}
+.aktion-sekundaer {
+    background: var(--flaeche);
+    color: var(--petrol);
+    border: 1px solid #829ba0;
+}
+.aktion-sekundaer:hover { background: var(--hell); color: var(--petrol); }
+.anbieter-hinweis { color: var(--gedaempft); font-size: .875rem; }
+.zahlung {
+    margin: 24px 0;
+    padding: clamp(14px, 4vw, 24px);
+    background: var(--flaeche);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+}
+.zahlung h2 { margin: 0 0 12px; }
+.zahlung form { margin-top: 10px; }
+
+@media (max-width: 700px) {
+    nav { gap: 8px 14px; }
+    nav .marke { flex-basis: 100%; }
+    nav button { padding: 6px 10px; }
+    th, td { padding: 10px; }
+    /* Auf kleinen Bildschirmen steht die Spaltenbezeichnung neben dem Wert. */
+    table, tbody, tfoot, tr { display: block; }
+    tfoot tr { display: flex; justify-content: space-between; }
+    tr:has(> th + th) { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+    tbody tr:has(td) { padding: 10px 0; border-top: 3px solid var(--hell); }
+    .tabelle tbody td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 12px;
+        border: 0;
+        text-align: right;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: var(--petrol);
+        font-weight: 600;
+    }
+    td[data-label]:first-child { font-weight: 600; }
+    tfoot td:empty { display: none; }
+}
+
+
+button:disabled, button:disabled:hover {
+    background: #e2e8f0;
+    color: #475569;
+    cursor: default;
 }

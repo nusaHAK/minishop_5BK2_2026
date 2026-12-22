@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestellübersicht</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{kopf :: kopf('admin')}"></header>
+<main>
+
+    <h1>Bestellübersicht</h1>
+    <p th:if="${#lists.isEmpty(orders)}">Es sind noch keine Bestellungen vorhanden.</p>
+
+
+    <div class="tabelle">
+        <table class="bestellungen" th:unless="${#lists.isEmpty(orders)}">
+            <tr>
+                <th>Bestellnummer</th>
+                <th>Bestelldatum</th>
+                <th>Kunde</th>
+                <th>Aktionen</th>
+            </tr>
+
+            <tr th:each="order : ${orders}">
+
+                <td data-label="Bestellnummer" th:text="${order.orderId}"></td>
+                <td data-label="Bestelldatum" th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></td>
+                <td data-label="Kunde" th:text="${order.customer.firstname + ' ' + order.customer.lastname}"></td>
+                <td data-label="Aktionen">
+                    <a th:href="@{'/admin/orders/' + ${order.orderId}}">Details</a>
+                </td>
+
+            </tr>
+        </table>
+    </div>
+
+</main>
+</body>
+</html>

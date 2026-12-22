@@ -1,6 +1,9 @@
 package at.hakspittal.minishop.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -26,8 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
-import at.hakspittal.minishop.service.AuthService;
-import at.hakspittal.minishop.service.CsrfTokenService;
+import at.hakspittal.minishop.service.UserService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,23 +44,33 @@ class CheckoutFlowIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Autowired
-    private CsrfTokenService csrfTokenService;
+    private UserService userService;
 
     @Test
     // Prüft den Ablauf von Registrierung und Produktauswahl bis zur Bestellbestätigung.
     void customerCanRegisterSelectProductsAndConfirmAnOrder() throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        String registrationToken = csrfTokenService.getToken(session);
+        mockMvc.perform(get("/login"))
+                .andExpect(content().string(containsString("disabled aria-describedby=\"github-setup\"")));
 
-        mockMvc.perform(post("/register")
-                        .session(session)
-                        .param("csrfToken", registrationToken)
+        String username = "flow-" + UUID.randomUUID();
+        String email = username + "@example.test";
+        String password = "test-password-123";
+
+        mockMvc.perform(post("/register").with(csrf())
                         .param("firstname", "Test")
                         .param("lastname", "Customer")
-                        .param("email", "flow-" + UUID.randomUUID() + "@example.test")
-                        .param("password", "test-password-123"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/order/new"));
+                        .param("username", username)
+                        .param("email", email)
+                        .param("password", password)
+                        .param("passwordRepeat", password))
+                .andExpect(redirectedUrl("/login?registered"));
+
+        MvcResult login = mockMvc.perform(post("/login").with(csrf())
+                        .param("username", email)
+                        .param("password", password))
+                .andExpect(redirectedUrl("/"))
+                .andReturn();
+        MockHttpSession session = (MockHttpSession) login.getRequest().getSession(false);
 
         KeyHolder productKey = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
@@ -72,23 +84,20 @@ class CheckoutFlowIntegrationTest {
         }, productKey);
         Integer productId = productKey.getKey().intValue();
 
-        String cartToken = csrfTokenService.getToken(session);
-        mockMvc.perform(post("/cart/add/{productId}", productId)
-                        .session(session)
-                        .param("csrfToken", cartToken))
+        mockMvc.perform(post("/cart/add/{productId}", productId).session(session))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/cart/add/{productId}", productId).session(session).with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/cart"));
 
-        MvcResult orderForm = mockMvc.perform(get("/order/new").session(session))
+        mockMvc.perform(get("/order/new").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("order/order_form"))
-                .andExpect(content().string(containsString("Checkout test product")))
-                .andReturn();
-        String checkoutToken = (String) orderForm.getModelAndView().getModel().get("csrfToken");
+                .andExpect(content().string(containsString("Checkout test product")));
 
         MvcResult orderResult = mockMvc.perform(post("/order/new")
-                        .session(session)
-                        .param("csrfToken", checkoutToken)
+                        .session(session).with(csrf())
                         .param("recipientName", "Test Customer")
                         .param("street", "Test Street")
                         .param("houseNumber", "7")
@@ -105,7 +114,59 @@ class CheckoutFlowIntegrationTest {
                         .param("orderId", orderId))
                 .andExpect(status().isOk())
                 .andExpect(view().name("order/order_confirm"))
+                .andExpect(content().string(containsString("disabled aria-describedby=\"stripe-setup\"")))
                 .andExpect(content().string(containsString("Test Customer")))
                 .andExpect(content().string(containsString("Test Street")));
+
+        mockMvc.perform(get("/admin/orders")).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/admin/orders").session(session)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/admin/orders/").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bestellübersicht")))
+                .andExpect(content().string(containsString("/admin/orders/" + orderId)));
+        mockMvc.perform(get("/admin/orders/{id}", orderId).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Test Street")));
+        mockMvc.perform(get("/admin/orders/{id}", -1).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isNotFound());
+
+        String otherUsername = "other-" + UUID.randomUUID();
+        userService.registerUser(otherUsername, otherUsername + "@example.test", password);
+        mockMvc.perform(get("/order/confirmation")
+                        .with(user(otherUsername).roles("CUSTOMER"))
+                        .param("orderId", orderId))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(post("/order/{id}/payment/dummy", orderId).session(session))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/order/{id}/payment/dummy", orderId)
+                        .with(user(otherUsername).roles("CUSTOMER")).with(csrf()))
+                .andExpect(status().isNotFound());
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(post("/order/{id}/payment/dummy", orderId).session(session).with(csrf()))
+                    .andExpect(redirectedUrl(confirmationUrl));
+        }
+        mockMvc.perform(get(confirmationUrl).session(session))
+                .andExpect(content().string(containsString("Zahlung erfolgreich")))
+                .andExpect(content().string(containsString("(Simulation)")));
+        mockMvc.perform(get("/order/history").session(session))
+                .andExpect(content().string(containsString("Bestellung #" + orderId)));
+
+        String invoice = "/order/" + orderId + "/invoice";
+        String adminInvoice = "/admin/orders/" + orderId + "/invoice";
+        mockMvc.perform(get(adminInvoice)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get(invoice)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get(invoice).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("attachment")));
+        mockMvc.perform(get(invoice).with(user(otherUsername).roles("CUSTOMER")))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(adminInvoice).session(session)).andExpect(status().isForbidden());
+        mockMvc.perform(get(adminInvoice).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"));
+        mockMvc.perform(get("/admin/orders/-1/invoice").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isNotFound());
     }
 }

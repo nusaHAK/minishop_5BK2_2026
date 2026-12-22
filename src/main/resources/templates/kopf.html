@@ -1,0 +1,17 @@
+<header xmlns:th="http://www.thymeleaf.org" th:fragment="kopf(bereich)">
+    <nav aria-label="Hauptnavigation">
+        <a class="marke" th:href="@{/}">MiniShop</a>
+        <th:block th:if="${bereich == 'kunde'}">
+            <a th:href="@{/shop}">Shop</a>
+            <a th:href="@{/cart}">Warenkorb</a>
+            <a th:href="@{/order/history}">Meine Bestellungen</a>
+        </th:block>
+        <th:block th:if="${bereich == 'admin'}">
+            <a th:href="@{/admin/orders}">Bestellungen</a>
+            <a th:href="@{/admin/products}">Produkte</a>
+        </th:block>
+        <form th:unless="${bereich == 'gast'}" th:action="@{/logout}" method="post">
+            <button type="submit">Abmelden</button>
+        </form>
+    </nav>
+</header>

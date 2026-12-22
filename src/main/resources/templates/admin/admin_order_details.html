@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bestelldetails</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{kopf :: kopf('admin')}"></header>
+<main>
+
+    <!-- Bestellinformationen -->
+    <h1>Bestelldetails</h1>
+    <p>Bestellnummer: <span th:text="${order.orderId}"></span></p>
+    <p>Bestelldatum:
+        <span th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></span>
+    </p>
+
+    <p>Zahlungsstatus <span th:text="${order.payment}"></span></p>
+
+    <!-- Lieferadresse -->
+    <h2>Lieferadresse</h2>
+    <p th:text="${order.recipientName}"></p>
+    <p th:text="${order.address}"></p>
+
+    <!-- Bestellte Produkte -->
+    <h2>Bestellte Produkte</h2>
+
+    <div class="tabelle">
+        <table class="positionen">
+            <thead>
+                <tr>
+                    <th>Produkt</th>
+                    <th>Menge</th>
+                    <th>Einzelpreis</th>
+                    <th>Gesamtpreis</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td data-label="Produkt" th:text="${item.name}"></td>
+                    <td data-label="Menge" th:text="${item.quantity}"></td>
+                    <td data-label="Einzelpreis" th:text="${item.unitPrice} + ' €'"></td>
+                    <td data-label="Gesamtpreis" th:text="${item.lineTotal} + ' €'"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Gesamtbetrag -->
+    <h3 class="summe">Gesamtbetrag: <span th:text="${order.total} + ' €'"></span></h3>
+    <a th:href="@{/admin/orders}">Zurück zur Bestellübersicht</a>
+
+    <form th:action="@{/admin/orders/{id}/invoice(id=${order.orderId})}" method="get">
+        <button type="submit">Rechnung herunterladen</button>
+    </form>
+</main>
+</body>
+</html>

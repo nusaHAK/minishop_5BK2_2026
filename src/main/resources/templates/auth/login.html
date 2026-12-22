@@ -5,23 +5,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anmelden</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+<header th:replace="~{kopf :: kopf('gast')}"></header>
+<main class="schmal konto">
     <h1>Anmelden</h1>
-    <p th:if="${param.error}" th:text="${param.error}"></p>
-    <form th:action="@{/login}" th:object="${loginForm}" method="post">
-        <input type="hidden" name="csrfToken" th:value="${csrfToken}">
-        <div th:if="${#fields.hasGlobalErrors()}">
-            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
-        </div>
-        <label for="email">E-Mail</label>
-        <input id="email" type="email" th:field="*{email}" required maxlength="191">
-        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+    <p class="fehler" th:if="${param.error}">Benutzername, E-Mail-Adresse oder Passwort ist falsch.</p>
+    <p th:if="${param.registered}">Registrierung erfolgreich. Bitte anmelden.</p>
+    <p th:if="${param.logout}">Du wurdest abgemeldet.</p>
+    <form th:action="@{/login}" method="post">
+        <label for="username">Benutzername oder E-Mail</label>
+        <input id="username" type="text" name="username" autocomplete="username" required maxlength="191">
         <label for="password">Passwort</label>
-        <input id="password" type="password" name="password" required maxlength="128">
-        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
-        <button type="submit">Anmelden und weiter</button>
+        <input id="password" type="password" name="password" autocomplete="current-password" required maxlength="128">
+        <button type="submit">Anmelden</button>
     </form>
-    <p>Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
+    <p class="fehler" th:if="${param.oauthError}">Die Anmeldung beim externen Anbieter konnte nicht abgeschlossen werden.</p>
+    <div th:replace="~{auth/social_buttons :: socialButtons('anmelden')}"></div>
+    <p class="konto-wechsel">Noch kein Kundenkonto? <a th:href="@{/register}">Konto erstellen</a></p>
+</main>
 </body>
 </html>

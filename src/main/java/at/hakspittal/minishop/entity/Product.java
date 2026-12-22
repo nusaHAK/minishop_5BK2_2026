@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -30,6 +32,8 @@ public class Product {
     @Column(length = 100)
     private String brand;
 
+    @NotNull
+    @Digits(integer = 8, fraction = 2)
     @DecimalMin(value = "0.01", message = "{DecimalMin.product.price}")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;

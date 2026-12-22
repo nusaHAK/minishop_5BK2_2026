@@ -2,14 +2,15 @@ package at.hakspittal.minishop.service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
-import at.hakspittal.minishop.entity.CatalogProduct;
+import at.hakspittal.minishop.entity.Product;
 import at.hakspittal.minishop.entity.ShoppingCart;
-import at.hakspittal.minishop.repository.CatalogProductRepository;
+import at.hakspittal.minishop.repository.ProductRepository;
 import at.hakspittal.minishop.view.CartItemView;
 import jakarta.servlet.http.HttpSession;
 
@@ -17,10 +18,10 @@ import jakarta.servlet.http.HttpSession;
 public class CartService {
 
     private static final String CART_SESSION_KEY = "shoppingCart";
-    private final CatalogProductRepository productRepository;
+    private final ProductRepository productRepository;
 
     // Erstellt den Warenkorb-Service und speichert das Produkt-Repository.
-    public CartService(CatalogProductRepository productRepository) {
+    public CartService(ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
 
@@ -52,10 +53,12 @@ public class CartService {
     // Lädt Warenkorbprodukte aus der Datenbank und berechnet die Zeilensummen.
     public List<CartItemView> getItems(ShoppingCart cart) {
         List<CartItemView> items = new ArrayList<>();
-        for (Map.Entry<Integer, Integer> entry : cart.getQuantities().entrySet()) {
-            CatalogProduct product = productRepository.findById(entry.getKey())
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Ein Produkt im Warenkorb ist nicht mehr verfügbar."));
+        for (Map.Entry<Integer, Integer> entry : new LinkedHashMap<>(cart.getQuantities()).entrySet()) {
+            Product product = productRepository.findById(entry.getKey()).orElse(null);
+            if (product == null) {
+                cart.remove(entry.getKey());
+                continue;
+            }
             BigDecimal lineTotal = product.getPrice().multiply(BigDecimal.valueOf(entry.getValue()));
             items.add(new CartItemView(product.getId(), product.getName(), product.getBrand(),
                     entry.getValue(), product.getPrice(), lineTotal));
